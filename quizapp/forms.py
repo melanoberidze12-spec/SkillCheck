@@ -1,18 +1,19 @@
 from django import forms
-from .models import Quiz, UserResponse
+from .models import Quiz
 
 class QuizForm(forms.ModelForm):
     class Meta:
         model = Quiz
         fields = ['topic', 'num_questions', 'focus_area' , 'difficulty']  # Include fields that the user will fill out
         widgets = {
-            'focus_area': forms.Textarea(attrs={'rows': 4, 'cols': 50}),  # Custom widget for the description field
+            'focus_area': forms.Textarea(attrs={'rows': 4, 'cols': 50}),
         }
 
-class QuestionGenerationForm(forms.Form):
-    # Form to allow the user to enter a 'focus_area' to generate questions
-    focus_area = forms.CharField(max_length=100, required=False, label="Focus Area")
-
+    def clean_num_questions(self):
+        n = self.cleaned_data['num_questions']
+        if not 1 <= n <= 20:
+            raise forms.ValidationError('Choose between 1 and 20 questions.')
+        return n
 
 class TakeQuizForm(forms.Form):
     def __init__(self, questions, *args, **kwargs):

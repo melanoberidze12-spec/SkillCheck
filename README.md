@@ -1,75 +1,55 @@
-# QuizApp
+# SkillCheck
 
-QuizApp is a web application that allows users to create, take, and manage quizzes. The application uses OpenAI's GPT-4o-mini model to generate and evaluate quiz questions and answers.
+An AI study tool for exam season. Type a topic, get a short quiz with open-ended questions,
+answer in your own words, and get each answer graded with a model answer and a tip on what to improve.
+
+I use it when I'm overwhelmed before exams and want to learn by being tested instead of rereading notes.
 
 ## Features
 
-- **Create Quizzes**: Users can create quizzes by specifying the number of questions, difficulty level, and focus area.
-- **Take Quizzes**: Users can take quizzes and submit their answers.
-- **Automatic Grading**: The application uses OpenAI's GPT-4o-mini model to evaluate the correctness of the answers.
-- **View Results**: Users can view their quiz attempts and scores.
-- **Manage Quizzes**: Users can view and manage the quizzes they have created.
+- **AI-generated quizzes**: choose topic, focus area, difficulty and up to 20 questions.
+- **Open-ended answers, AI grading**: the whole quiz is graded in a single request, with a model answer
+  and one improvement tip per question. Empty answers never count as correct, and the grader is told
+  to ignore instructions hidden inside answers.
+- **History**: every attempt is saved, so you can review past answers and scores.
+- **Works on free AI tiers**: switch between Google Gemini and Groq with one setting.
 
-## Technologies Used
+## Tech stack
 
-- **Python**: The main programming language used for the backend.
-- **Django**: The web framework used to build the application.
-- **OpenAI GPT-4o**: The AI model used for generating and evaluating quiz questions and answers.
-- **HTML/CSS/Javascript**: For the frontend templates and styling.
+Python · Django 5 · OpenAI-compatible client (Gemini / Groq) · SQLite · HTML/CSS/JavaScript
 
-## Installation
+## Run it locally
 
-1. Clone the repository:
-    ```sh
-    git clone https://github.com/mamula2023/SkillCheck.git
-    cd SkillCheck 
-    ```
+```sh
+git clone https://github.com/melanoberidze12-spec/SkillCheck.git
+cd SkillCheck
+python -m venv venv
+# Windows: venv\Scripts\activate    macOS/Linux: source venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env            # then add your free API key
+python manage.py migrate
+python manage.py runserver
+```
 
-2. Create a virtual environment and activate it:
-   ```sh
-    python3 -m venv venv
-    source venv/bin/activate
-   ``` 
-   
-   * Alternatively, Create and activate a virtual environment using Conda:
+Get a free key at [Google AI Studio](https://aistudio.google.com) (`AI_PROVIDER=gemini`)
+or [Groq](https://console.groq.com) (`AI_PROVIDER=groq`).
 
-       ```sh
-       conda create --name quizapp_env python=3.9
-       conda activate quizapp_env
-       ```
-  
-3. Install the required packages:
-    ```sh
-    pip install -r requirements.txt
-    ```
+## Tests
 
-4. Set up the database:
-    ```sh
-    python manage.py migrate
-    ```
+```sh
+python manage.py test
+```
 
-5. Create a superuser:
-    ```sh
-    python manage.py createsuperuser
-    ```
+The AI calls are mocked in tests, so they run without an API key.
 
-6. Run the development server:
-    ```sh
-    python manage.py runserver
-    ```
+## Roadmap
 
-7. Open your browser and go to `http://127.0.0.1:8000/` to access the application.
+- Rubric-based grading with partial credit
+- Weak-topic tracking and "practice my weak spots" quizzes
+- YouTube video suggestions for topics I get wrong
+- Upload a book or PDF and get quizzed on a chapter, with page references
+- Grader accuracy evaluation against hand-graded answers
 
-## Usage
+## Background
 
-- **Creating a Quiz**: Navigate to the quiz creation page, fill out the form, and submit to generate quiz questions.
-- **Taking a Quiz**: Select a quiz from the list of available quizzes, answer the questions, and submit.
-- **Viewing Results**: After submitting a quiz, view your score and the correct answers.
-
-## Contributing
-
-Contributions are welcome! Please fork the repository and submit a pull request.
-
-## License
-
-This project is licensed under the MIT License. See the `LICENSE` file for more details.
+Started as a university team project; redesigned and rebuilt by me.

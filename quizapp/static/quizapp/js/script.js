@@ -70,6 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
 //registration form validation
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("registerForm");
+  if (!form) return;
 
   const username = form.username;
   const firstName = form.first_name;
@@ -128,7 +129,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Password: required, min 6 chars
-    if (password1.value.length < 6) {
+    if (password1.value.length < 8) {
       errors.password1.textContent = "Password must be at least 8 characters.";
       valid = false;
     }
@@ -154,6 +155,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const usernameError = document.getElementById('usernameError');
   const passwordError = document.getElementById('passwordError');
   const togglePassword = document.getElementById('togglePassword');
+  if (!loginForm) return;
 
   loginForm.addEventListener('submit', function (e) {
     let valid = true;
@@ -173,7 +175,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!valid) e.preventDefault();
   });
 
-  togglePassword.addEventListener('change', function () {
+  togglePassword?.addEventListener('change', function () {
     passwordInput.type = this.checked ? 'text' : 'password';
   });
 });
@@ -184,7 +186,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const banner = document.getElementById("cookie-banner");
   const acceptBtn = document.getElementById("accept-cookies");
 
-  if (!localStorage.getItem("cookieAccepted")) {
+  if (banner && !localStorage.getItem("cookieAccepted")) {
     banner.style.display = "block";
   }
 
@@ -192,40 +194,4 @@ document.addEventListener("DOMContentLoaded", function () {
     localStorage.setItem("cookieAccepted", "true");
     banner.style.display = "none";
   });
-});
-
-// fetch active users api
-document.addEventListener("DOMContentLoaded", () => {
-  const userList = document.getElementById("user-list");
-  if (!userList) return;
-
-  async function fetchUsers() {
-    try {
-      const res = await fetch("https://randomuser.me/api/?results=10");
-      const data = await res.json();
-      const users = data.results;
-
-      userList.innerHTML = "";
-
-      users.forEach(user => {
-        const div = document.createElement("div");
-        div.className = "floating-user";
-
-        div.innerHTML = `
-          <div class="avatar-container">
-            <img src="${user.picture.large}" alt="${user.name.first}" class="floating-avatar" />
-            <span class="status-dot online"></span>
-          </div>
-          <p class="floating-name">${user.name.first} ${user.name.last}</p>
-        `;
-
-        userList.appendChild(div);
-      });
-    } catch (err) {
-      console.error("Failed to load users:", err);
-      userList.innerHTML = "Could not load users.";
-    }
-  }
-
-  fetchUsers();
 });

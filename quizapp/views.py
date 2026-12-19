@@ -1,210 +1,119 @@
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.paginator import Paginator
+from django.db import transaction
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views import View
 from django.views.generic import TemplateView
-from rest_framework.views import APIView
-from .models import Quiz, Question, Attempt, UserResponse
-from .serializers import QuizSerializer, QuestionSerializer
-from utils.serializer_factory import SerializerGetter
-from django.shortcuts import render, redirect
-from .forms import QuizForm, QuestionGenerationForm, TakeQuizForm
-from django.contrib.auth.decorators import login_required
-import openai
-from dotenv import load_dotenv
-import os
 
-load_dotenv(dotenv_path='.env')
-OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
-openai.api_key = OPENAI_API_KEY
+from ai.client import AIError
+from ai.quiz import generate_questions, grade_answers
 
-serializer_getter = SerializerGetter(
-    default=QuizSerializer,
-    create=QuizSerializer,
-    generate_questions=QuestionSerializer,
-)
+from .forms import QuizForm, TakeQuizForm
+from .models import Attempt, Question, Quiz, UserResponse
 
 
 def home(request):
-    quizzes = Quiz.objects.all()
-    # could be sorted by popularity after adding attempt model
-    # could be filtered by categories after adding category model
-    return render(request, 'home/index.html', {'quizzes': quizzes})
+    return render(request, 'home/index.html')
 
 
 def about(request):
     return render(request, 'home/about.html')
 
 
-# Quiz creation view
-
 class QuizCreateView(LoginRequiredMixin, View):
-    login_url = '/user/login/'
-
     def get(self, request):
-        form = QuizForm()
-        return render(request, 'quizapp/quiz_create.html', {'form': form})
+        return render(request, 'quizapp/quiz_create.html', {'form': QuizForm()})
 
     def post(self, request):
         form = QuizForm(request.POST)
-        if form.is_valid():
-            if form.cleaned_data['num_questions'] > 20:
-                form.add_error('num_questions', 'The maximum number of questions allowed is 20.')
-                return render(request, 'quizapp/quiz_create.html', {'form': form})
+        if not form.is_valid():
+            return render(request, 'quizapp/quiz_create.html', {'form': form})
+
+        data = form.cleaned_data
+        try:
+            texts = generate_questions(
+                topic=data['topic'],
+                focus_area=data['focus_area'],
+                difficulty=data['difficulty'],
+                num_questions=data['num_questions'],
+            )
+        except AIError as exc:
+            messages.error(request, str(exc))
+            return render(request, 'quizapp/quiz_create.html', {'form': form})
+
+        with transaction.atomic():
             quiz = form.save(commit=False)
             quiz.creator = request.user
+            quiz.num_questions = len(texts)
             quiz.save()
-
-            focus_area = form.cleaned_data['focus_area']
-            num_questions = form.cleaned_data['num_questions']
-            difficulty = form.cleaned_data['difficulty']
-            prompt = (
-                f"Generate {num_questions} short open-ended questions on the topic '{quiz.topic}', "
-                f"focusing on '{focus_area}' with difficulty '{difficulty}'. "
-                "Each question should be one simple sentence, 20 words max. "
-                "Return only the questions, numbered from 1 to N, no extra text or commentary."
-            )
-
-            response = openai.ChatCompletion.create(
-                model="gpt-4o",
+            questions = [
+                Question.objects.create(quiz=quiz, question_text=t, focus_area=data['focus_area'])
+                for t in texts
+            ]
+        return render(request, 'quizapp/questions_generated.html', {'questions': questions, 'quiz': quiz})
 
 
-            messages=[
-                    {"role": "user", "content": prompt}
-                ],
-                max_tokens=100 * num_questions
-            )
-            question_texts = response['choices'][0]['message']['content'].strip().split("\n")
-            questions = []
-            for question_text in question_texts:
-                if not question_text:
-                    continue
-                question = Question.objects.create(
-                    quiz=quiz,
-                    question_text=question_text,
-                    focus_area=focus_area
-                )
-                questions.append(question)
-
-            question_data = QuestionSerializer(questions, many=True).data
-
-            # Render the generated questions template with serialized data
-            return render(request, 'quizapp/questions_generated.html', {
-                'questions': question_data,
-                'quiz': quiz
-            })
-
-        return render(request, 'quizapp/quiz_create.html', {'form': form})
-
-
-class TakeQuiz(LoginRequiredMixin,APIView):
-    login_url = '/user/login/'
-
+class TakeQuiz(LoginRequiredMixin, View):
     def get(self, request, quiz_id):
-        quiz = Quiz.objects.get(id=quiz_id)
-        questions = Question.objects.filter(quiz_id=quiz_id)
-        form = TakeQuizForm(questions)
-        return render(request, 'quizapp/take_quiz.html', {'quiz': quiz, 'questions': questions, 'form': form})
+        quiz = get_object_or_404(Quiz, id=quiz_id)
+        questions = quiz.questions.all()
+        return render(request, 'quizapp/take_quiz.html', {
+            'quiz': quiz, 'questions': questions, 'form': TakeQuizForm(questions),
+        })
 
     def post(self, request, quiz_id):
-        questions = Question.objects.filter(quiz_id=quiz_id)
+        quiz = get_object_or_404(Quiz, id=quiz_id)
+        questions = list(quiz.questions.all())
         form = TakeQuizForm(questions, request.POST)
+        if not form.is_valid():
+            return render(request, 'quizapp/take_quiz.html', {'quiz': quiz, 'questions': questions, 'form': form})
 
-        if form.is_valid():
-            user_responses = form.cleaned_data
-            mark = 0
-            for_context = []
-            quiz = Quiz.objects.get(id=quiz_id)
+        answers = {q.id: (form.cleaned_data.get(f'question_{q.id}') or '').strip() for q in questions}
+        try:
+            grades = grade_answers([
+                {'id': q.id, 'question': q.question_text, 'answer': answers[q.id]} for q in questions
+            ])
+        except AIError as exc:
+            messages.error(request, f'{exc} Your answers are still here.')
+            return render(request, 'quizapp/take_quiz.html', {'quiz': quiz, 'questions': questions, 'form': form})
+
+        results = []
+        with transaction.atomic():
             attempt = Attempt.objects.create(quiz=quiz, user=request.user, score=0)
-            for question_id, user_response in user_responses.items():
-
-                question_id = int(question_id.split('_')[1])
-                question = questions.get(id=question_id)
-                if not user_response.strip():
-                    correctness = 0
-                    prompt = (
-                        f"Question: {question.question_text}\n"
-                        ", provide the correct answer in this format: '- [correct answer]'."
-                    )
-                    response = openai.ChatCompletion.create(
-                        model="gpt-4o",
-
-                    messages=[{
-                            "role": "user",
-                            "content": prompt
-                        }],
-                        max_tokens=100
-                    )
-
-                    correct_answer = response["choices"][0]["message"]["content"].strip()
-                    for_context.append((question, '', correctness, correct_answer))
-                    UserResponse.objects.create(
-                        question=question,
-                        user=request.user,
-                        answer=user_response,
-                        is_correct=False,
-                        attempt=attempt
-                    )
-                    continue
-                if question:
-                    prompt = (
-                        f"Question: {question.question_text}\n"
-                        f"Answer: {user_response}\n"
-                        "Is this answer correct? Reply 'Yes' or 'No'. If incorrect or no answer, provide the correct answer in this format: 'No - [correct answer]'."
-                    )
-                    response = openai.ChatCompletion.create(
-                        model="gpt-4o",
-
-                    messages=[{
-                            "role": "user",
-                            "content": prompt
-                        }],
-                        max_tokens=100
-                    )
-
-                    result = response["choices"][0]["message"]["content"]
-                    print(response)
-                    print(result)
-                    if result.lower().startswith("yes"):
-                        mark += 1
-                        correctness = 1
-                        correct_answer = None
-                    elif result.lower().startswith("no"):
-                        correctness = 0
-                        correct_answer = result.split("-")[1].strip() if "-" in result else None
-                    else:
-                        correctness = 0
-                        correct_answer = None
-                    for_context.append((question, user_response, correctness, correct_answer))
-                    UserResponse.objects.create(
-                        question=question,
-                        user=request.user,
-                        answer=user_response,
-                        is_correct=correctness == 1,
-                        attempt=attempt
-                    )
-            attempt.score = mark
+            for q in questions:
+                g = grades.get(q.id, {})
+                # An empty answer is never correct, whatever the AI says.
+                correct = bool(answers[q.id]) and g.get('correct', False)
+                UserResponse.objects.create(
+                    question=q, user=request.user, answer=answers[q.id],
+                    is_correct=correct, attempt=attempt,
+                )
+                results.append({
+                    'question': q,
+                    'answer': answers[q.id],
+                    'correct': correct,
+                    'correct_answer': g.get('correct_answer', ''),
+                    'feedback': g.get('feedback', ''),
+                })
+            attempt.score = sum(r['correct'] for r in results)
             attempt.save()
-            context = {
-                'mark': mark,
-                'total': len(questions),
-                'questions': for_context,
-                'quiz': Quiz.objects.get(id=quiz_id)
-            }
-            return render(request, 'quizapp/quiz_result.html', context)
 
-        return redirect('home')
+        return render(request, 'quizapp/quiz_result.html', {
+            'mark': attempt.score, 'total': len(questions), 'results': results, 'quiz': quiz,
+        })
 
 
-class QuizPreview(APIView):
+class QuizPreview(View):
     def get(self, request, quiz_id):
-        quiz = Quiz.objects.get(id=quiz_id)
-        return render(request, 'quizapp/quiz_preview.html', {'quiz': quiz, 'num': len(quiz.questions.all())})
+        quiz = get_object_or_404(Quiz, id=quiz_id)
+        return render(request, 'quizapp/quiz_preview.html', {'quiz': quiz, 'num': quiz.questions.count()})
 
 
-@login_required(login_url='/user/login/')
+@login_required
 def my_quizzes(request):
-    # Fetch all quizzes from the database
-    quizzes = Quiz.objects.filter(creator=request.user.id).prefetch_related('attempts')
+    quizzes = Quiz.objects.filter(creator=request.user).order_by('-created_at')
     return render(request, 'home/my_quizzes.html', {'quizzes': quizzes})
 
 
@@ -213,10 +122,9 @@ class QuizTemplateView(TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-
+        quizzes = Quiz.objects.select_related('creator').order_by('-created_at')
         difficulty = self.request.GET.get('difficulty')
         num_questions = self.request.GET.get('num_questions')
-        quizzes = Quiz.objects.all()
         if difficulty:
             quizzes = quizzes.filter(difficulty__iexact=difficulty)
         if num_questions:
@@ -224,36 +132,35 @@ class QuizTemplateView(TemplateView):
                 quizzes = quizzes.filter(num_questions__gte=int(num_questions))
             except ValueError:
                 pass
-        paginator = Paginator(quizzes, 2)
-        page_number = self.request.GET.get('page')
-        page_obj = paginator.get_page(page_number)
-
-        context['quizzes'] = quizzes
-        context['page_obj'] = page_obj
+        context['page_obj'] = Paginator(quizzes, 10).get_page(self.request.GET.get('page'))
         return context
 
 
-@login_required(login_url='/user/login/')
+@login_required
 def quiz_attempts(request, quiz_id):
-    quiz = Quiz.objects.prefetch_related('attempts').get(id=quiz_id)
+    quiz = get_object_or_404(Quiz, id=quiz_id)
     if quiz.creator != request.user:
         return redirect('not_allowed')
-    return render(request, 'quizapp/attempts_on_quiz.html', {'quiz': quiz})
+    attempts = quiz.attempts.select_related('user').order_by('-submitted_at')
+    return render(request, 'quizapp/attempts_on_quiz.html', {'quiz': quiz, 'attempts': attempts})
 
 
-@login_required(login_url='/user/login/')
+@login_required
 def my_attempts(request):
-    attempts = Attempt.objects.filter(user=request.user)
+    attempts = Attempt.objects.filter(user=request.user).select_related('quiz').order_by('-submitted_at')
     return render(request, 'home/my_attempts.html', {'attempts': attempts})
 
 
-@login_required(login_url='/user/login/')
+@login_required
 def attempt(request, attempt_id):
-    attmpt = Attempt.objects.prefetch_related('responses').get(id=attempt_id)
-    if attmpt.user != request.user:
-        return redirect('/home/not_allowed')
-    return render(request, 'quizapp/attempt.html', {'attempt': attmpt})
+    attmpt = get_object_or_404(Attempt.objects.select_related('quiz'), id=attempt_id)
+    if attmpt.user != request.user and attmpt.quiz.creator != request.user:
+        return redirect('not_allowed')
+    responses = attmpt.responses.select_related('question').order_by('question_id')
+    return render(request, 'quizapp/attempt.html', {
+        'attempt': attmpt, 'responses': responses, 'total': responses.count(),
+    })
 
 
 def not_allowed(request):
-    return render(request, 'home/not_allowed.html')
+    return render(request, 'home/not_allowed.html', status=403)

@@ -39,7 +39,6 @@
           </tr>
         </thead>
         <tbody>
-          {% if page_obj %}
           {% for quiz in page_obj %}
           <tr>
             <td><a href="/quiz/{{ quiz.id }}" class="quiz-link">{{ quiz.topic }}</a></td>
@@ -47,12 +46,11 @@
             <td>{{ quiz.difficulty|title }}</td>
             <td>{{ quiz.num_questions }}</td>
           </tr>
-          {% endfor %}
-          {% else %}
+          {% empty %}
           <tr>
             <td colspan="4" class="no-quizzes">No quizzes available.</td>
           </tr>
-          {% endif %}
+          {% endfor %}
         </tbody>
       </table>
     </div>

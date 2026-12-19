@@ -35,9 +35,9 @@
         <h1 class="logo">SkillCheck</h1>
         <ul class="nav-links" id="nav-links">
           <li><a href="/" class="{% if request.path == '/' %}active{% endif %}">Home</a></li>
-          <li><a href="{% url 'quizzes' %}" class="{% if request.path == '/quizzes/' %}active{% endif %}">Quizzes</a></li>
+          <li><a href="{% url 'quizzes' %}" class="{% if request.resolver_match.url_name == 'quizzes' %}active{% endif %}">Quizzes</a></li>
           <li><a href="/my-quizzes/" class="{% if request.path == '/my-quizzes/' %}active{% endif %}">My Quizzes</a></li>
-          <li><a href="{% url 'my_attempts' %}" class="{% if request.path == '/my-attempts/' %}active{% endif %}">My Attempts</a></li>
+          <li><a href="{% url 'my_attempts' %}" class="{% if request.resolver_match.url_name == 'my_attempts' %}active{% endif %}">My Attempts</a></li>
           <li><a href="/about/" class="{% if request.path == '/about/' %}active{% endif %}">About</a></li>
 
           {% if user.is_authenticated %}
@@ -86,7 +86,7 @@
             <div class="step" data-aos="fade-up" data-aos-delay="200">
               <span class="step-number">2</span>
               <h3>Generate with AI</h3>
-              <p>Click generate and let GPT-4 create your quiz questions instantly.</p>
+              <p>Click generate and let AI create your quiz questions instantly.</p>
             </div>
             <div class="step" data-aos="fade-up" data-aos-delay="300">
               <span class="step-number">3</span>
@@ -95,12 +95,7 @@
             </div>
           </div>
         </section>
-        <section class="active-users-section container" id="active-users">
-          <h2 class="section-title" data-aos="fade-up">Active Users</h2>
-          <div id="user-list" class="user-list" data-aos="fade-up" data-aos-delay="200">
-            Loading active users...
-          </div>
-        </section>
+
 
           {% endif %}
 
@@ -120,21 +115,19 @@
 
     <!-- Center: Contact -->
     <div class="footer-info">
-      <p>Email: support@skillcheck.com</p>
-      <p>Phone: +995 599 123 456</p>
+      <p>An AI study tool: pick a topic, get quizzed, learn from your mistakes.</p>
     </div>
 
     <!-- Right: Socials -->
     <div class="footer-socials">
-    <p class="footer-socials-label">Follow us on social media</p>
-      <a href="https://www.facebook.com/melano.beridze.2025"><i class="fab fa-facebook-f"></i></a>
-      <a href="#"><i class="fab fa-instagram"></i></a>
-      <a href="https://www.linkedin.com/in/melano-beridze-2a035525a/"><i class="fab fa-linkedin-in"></i></a>
+    <p class="footer-socials-label">Built by Melano Beridze</p>
+      <a href="https://github.com/melanoberidze12-spec" aria-label="GitHub"><i class="fab fa-github"></i></a>
+      <a href="https://www.linkedin.com/in/melano-beridze-2a035525a/" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
     </div>
   </div>
 
   <div class="footer-bottom">
-    <p>&copy; 2025 SkillCheck. Built for educational purposes only.</p>
+    <p>&copy; {% now "Y" %} SkillCheck</p>
   </div>
 </footer>
 

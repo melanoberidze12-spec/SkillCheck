@@ -1,28 +1,23 @@
 {% extends 'home/index.html' %}
 
 {% block description_and_cta %}
-    <!-- Empty block -->
 {% endblock %}
 
 {% block content %}
 <div class="quiz-result-container">
     <h1 class="quiz-focus-area">Quiz about {{ quiz.focus_area }}</h1>
 
-    {% for question in questions %}
-    <div class="question-block {% if question.2 == 0 %}incorrect{% else %}correct{% endif %}">
+    {% for r in results %}
+    <div class="question-block {% if r.correct %}correct{% else %}incorrect{% endif %}">
         <h3 class="question-title">Question {{ forloop.counter }}:</h3>
-        <p class="question-text">{{ question.0.question_text }}</p>
-        <p class="user-answer"><strong>Your answer:</strong> {{ question.1 }}</p>
-        <p class="result">
-            <strong>Result:</strong>
-            {% if question.2 == 1 %}
-                Correct
-            {% else %}
-                Incorrect
-            {% endif %}
-        </p>
-        {% if question.2 == 0 %}
-        <p class="correct-answer"><strong>Correct answer:</strong> {{ question.3 }}</p>
+        <p class="question-text">{{ r.question.question_text }}</p>
+        <p class="user-answer"><strong>Your answer:</strong> {{ r.answer|default:"(no answer)" }}</p>
+        <p class="result"><strong>Result:</strong> {% if r.correct %}Correct{% else %}Incorrect{% endif %}</p>
+        {% if not r.correct and r.correct_answer %}
+        <p class="correct-answer"><strong>Model answer:</strong> {{ r.correct_answer }}</p>
+        {% endif %}
+        {% if r.feedback %}
+        <p class="feedback"><strong>Tip:</strong> {{ r.feedback }}</p>
         {% endif %}
     </div>
     {% endfor %}

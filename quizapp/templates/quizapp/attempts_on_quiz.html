@@ -21,20 +21,18 @@
           </tr>
         </thead>
         <tbody>
-          {% if quiz %}
-          {% for attempt in quiz.attempts.all %}
+          {% for attempt in attempts %}
           <tr>
             <td>{{ attempt.user.username }}</td>
             <td>{{ attempt.score }}</td>
             <td><a href="/quiz/attempt/{{ attempt.id }}" class="quiz-link">See Answers</a></td>
             <td>{{ attempt.submitted_at }}</td>
           </tr>
-          {% endfor %}
-          {% else %}
+          {% empty %}
           <tr>
             <td colspan="4" class="no-quizzes">No one has attempted this quiz yet.</td>
           </tr>
-          {% endif %}
+          {% endfor %}
         </tbody>
       </table>
     </div>

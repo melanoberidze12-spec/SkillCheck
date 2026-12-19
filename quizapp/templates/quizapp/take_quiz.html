@@ -9,6 +9,7 @@
 <div class="no-copy">
     <div>
         <h1>Quiz about {{ quiz.focus_area }}</h1>
+        {% for message in messages %}<p class="form-error">{{ message }}</p>{% endfor %}
         <form method="post" id="quizTakeForm">
             {% csrf_token %}
             {{ form.as_p }}

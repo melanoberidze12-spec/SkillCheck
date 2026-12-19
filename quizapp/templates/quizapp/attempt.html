@@ -1,0 +1,24 @@
+{% extends 'home/index.html' %}
+
+{% block description_and_cta %}
+{% endblock %}
+
+{% block content %}
+<div class="quiz-result-container">
+    <h1 class="quiz-focus-area">Attempt on {{ attempt.quiz.topic }}</h1>
+    <p>Submitted {{ attempt.submitted_at|date:"j M Y, H:i" }}</p>
+
+    {% for r in responses %}
+    <div class="question-block {% if r.is_correct %}correct{% else %}incorrect{% endif %}">
+        <h3 class="question-title">Question {{ forloop.counter }}:</h3>
+        <p class="question-text">{{ r.question.question_text }}</p>
+        <p class="user-answer"><strong>Answer:</strong> {{ r.answer|default:"(no answer)" }}</p>
+        <p class="result"><strong>Result:</strong> {% if r.is_correct %}Correct{% else %}Incorrect{% endif %}</p>
+    </div>
+    {% empty %}
+    <p>No answers were saved for this attempt.</p>
+    {% endfor %}
+
+    <p class="final-result">Score: <span>{{ attempt.score }}/{{ total }}</span></p>
+</div>
+{% endblock %}
