@@ -1,8 +1,9 @@
-{% extends 'home/index.html' %}
+{% extends 'base.html' %}
 {% load static %}
 
 {% block content %}
 <div class="register-container">
+    <h1 class="logo" style="text-align:center;margin:0 0 .5rem"><a href="/" style="color:#6c63ff;text-decoration:none">SkillCheck</a></h1>
     <h2>Create an Account</h2>
     <form method="POST" class="register-form" id="registerForm" novalidate>
         {% csrf_token %}
@@ -11,7 +12,7 @@
         <div class="form-group">
             {{ form.username.label_tag }}
             {{ form.username }}
-            <div class="error-message" id="usernameError"></div>
+            <div class="error-message" id="usernameError">{{ form.username.errors|striptags }}</div>
         </div>
 
         <!-- First Name -->
@@ -32,7 +33,7 @@
         <div class="form-group">
             {{ form.email.label_tag }}
             {{ form.email }}
-            <div class="error-message" id="emailError"></div>
+            <div class="error-message" id="emailError">{{ form.email.errors|striptags }}</div>
         </div>
 
                 <!-- Password -->
@@ -43,7 +44,7 @@
                 <input type="checkbox" id="togglePassword1">
                 <label for="togglePassword1">Show Password</label>
             </div>
-            <div class="error-message" id="password1Error"></div>
+            <div class="error-message" id="password1Error">{{ form.password1.errors|striptags }}</div>
         </div>
 
         <!-- Confirm Password -->
@@ -54,7 +55,7 @@
                 <input type="checkbox" id="togglePassword2">
                 <label for="togglePassword2">Show Password</label>
             </div>
-            <div class="error-message" id="password2Error"></div>
+            <div class="error-message" id="password2Error">{{ form.password2.errors|striptags }}</div>
         </div>
 
 
@@ -65,6 +66,3 @@
 </div>
 {% endblock %}
 
-{% block extra_js %}
-<script src="{% static 'quizapp/js/script.js' %}"></script>
-{% endblock %}

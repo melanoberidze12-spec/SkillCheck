@@ -25,9 +25,16 @@ urlpatterns = [
     path('quiz/', include('quizapp.urls')),
     path('my-quizzes/', views.my_quizzes, name='my_quizzes'),
     path('about/', views.about, name='about'),
+    path('case-study/', views.case_study, name='case_study'),
+    path('demo.mp4', views.demo_video, name='demo_video'),
+    path('welcome/', views.welcome, name='welcome'),
     path('user/', include('User.urls')),
 
 ]
+
+if settings.DEBUG:
+    # See the custom error pages while developing: /preview-error/404/, 403, 400, 419, 500
+    urlpatterns += [path('preview-error/<int:code>/', views.preview_error)]
 
 if 'debug_toolbar' in settings.INSTALLED_APPS:
     urlpatterns += [path('__debug__/', include('debug_toolbar.urls'))]

@@ -1,38 +1,9 @@
-<!-- templates/quizapp/quiz_create.html -->
-{% extends 'home/index.html' %}
-{% load static %}
-
-{% block description_and_cta %}
-    <!-- Empty block to avoid rendering description and CTA button -->
-{% endblock %}
-
+{% extends 'base.html' %}
+{% block title %}New quiz · SkillCheck{% endblock %}
 {% block content %}
-    <div class="quiz-submissions-section">
-        <div class="quiz-submissions-header">
-            <h2 class="quiz-submissions-title">Create a New Quiz</h2>
-            <p class="quiz-submissions-subtitle">Fill out the form to start building your custom quiz.</p>
-        </div>
-
-        <div class="quiz-submissions-table-wrapper">
-            {% for message in messages %}<p class="form-error">{{ message }}</p>{% endfor %}
-            <form method="post" class="quiz-form" id="quizForm">
-                {% csrf_token %}
-                {{ form.as_p }}
-                <button type="submit" class="quiz-submit-btn">Create Quiz</button>
-            </form>
-            <p id="formError" class="form-error"></p>
-        </div>
-    </div>
+<section class="study-card" data-aos="fade-up">
+  <h2>Create a New Quiz</h2>
+  <p class="lead">Tell SkillCheck what you're studying. Every question comes with a model answer.</p>
+  {% include 'quizapp/_quiz_form.html' %}
+</section>
 {% endblock %}
-
-
-{% block extra_js %}
-    <script src="{% static 'quizapp/js/script.js' %}"></script>
-{% endblock %}
-
-
-
-
-
-
-

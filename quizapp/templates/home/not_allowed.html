@@ -1,15 +1,8 @@
-{% extends 'home/index.html' %}
-{% block description_and_cta %}
-{% endblock description_and_cta %}
+{% extends 'base.html' %}
 {% block content %}
-<div>
-
-<h1>
-    You are not allowed to view this page
-</h1>
-<h2>
-    either because you are not logged in or because you are not owner of the content
-</h2>
-
+<div class="quiz-detail-container" data-aos="fade-up">
+  <h1 class="quiz-topic">You are not allowed to view this page</h1>
+  <h3 class="quiz-subtitle">Either you are not logged in, or this content belongs to someone else.</h3>
+  <a href="{% url 'home' %}" class="take-quiz-btn">Back to Home</a>
 </div>
 {% endblock content %}

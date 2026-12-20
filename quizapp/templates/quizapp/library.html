@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Library · SkillCheck{% endblock %}
+{% block content %}
+<section class="study-card" data-aos="fade-up">
+  <h2>My Library</h2>
+  <p class="lead">Upload a book, chapter or lecture notes, then get quizzed on the pages you choose. Your documents are private.</p>
+  {% include 'quizapp/_upload_form.html' with loading="Reading your document…" drop_title="Choose a PDF, a text file or photos" drop_help="PDF, .txt or .md, or up to 15 photos of pages (JPG, PNG, WEBP)" %}
+</section>
+
+<section class="my-quizzes-section container">
+  <div class="my-quizzes-table-block" data-aos="fade-up">
+    {% if documents %}
+    <div class="my-quizzes-table-wrapper">
+      <table class="my-quizzes-table">
+        <thead><tr><th>Document</th><th>Pages</th><th>Quizzes</th><th></th></tr></thead>
+        <tbody>
+          {% for d in documents %}
+          <tr>
+            <td><strong>{{ d.title }}</strong><br><small>{{ d.filename }}{% if d.scanned %} · scanned{% endif %} · added {{ d.created_at|date:"j M Y" }}</small></td>
+            <td>{{ d.num_pages }}</td>
+            <td>{{ d.n_quizzes }}</td>
+            <td class="doc-actions">
+              <a class="btn-primary btn-small" href="{% url 'quiz_create' %}?document={{ d.id }}&topic={{ d.title|urlencode }}">Quiz me</a>
+              <a class="btn-soft btn-small" href="{% url 'read_page' d.id 1 %}">Read</a>
+              <a class="btn-soft btn-small" href="{% url 'edit_document' d.id %}">Edit text</a>
+              <form method="post" action="{% url 'delete_document' d.id %}" onsubmit="return confirm('Delete this document? Quizzes made from it stay.');">
+                {% csrf_token %}<button class="btn-soft btn-small" type="submit">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="my-quizzes-empty"><p>No documents yet. Upload your first book or notes above.</p></div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,24 +1,70 @@
-{% extends 'home/index.html' %}
-
-{% block description_and_cta %}
-{% endblock %}
-
+{% extends 'base.html' %}
+{% block title %}Results · {{ attempt.quiz.topic }} · SkillCheck{% endblock %}
 {% block content %}
-<div class="quiz-result-container">
-    <h1 class="quiz-focus-area">Attempt on {{ attempt.quiz.topic }}</h1>
-    <p>Submitted {{ attempt.submitted_at|date:"j M Y, H:i" }}</p>
-
-    {% for r in responses %}
-    <div class="question-block {% if r.is_correct %}correct{% else %}incorrect{% endif %}">
-        <h3 class="question-title">Question {{ forloop.counter }}:</h3>
-        <p class="question-text">{{ r.question.question_text }}</p>
-        <p class="user-answer"><strong>Answer:</strong> {{ r.answer|default:"(no answer)" }}</p>
-        <p class="result"><strong>Result:</strong> {% if r.is_correct %}Correct{% else %}Incorrect{% endif %}</p>
+<div class="quiz-result-container" data-aos="fade-up">
+  {% with p=attempt.percent %}
+  <div class="result-summary">
+    <div class="score-ring" style="--p: {{ p }}; --c: {% if p >= 80 %}#4caf50{% elif p >= 50 %}#f4a62a{% else %}#e63946{% endif %}">
+      <div><div>{% if attempt.quiz.is_exam %}<b>{{ attempt.grade20|floatformat:"-1" }}</b><br><small>out of 20</small>{% else %}<b>{{ p }}%</b><br><small>{{ attempt.score|floatformat:"-1" }} / {{ attempt.max_score|floatformat:"-1" }}</small>{% endif %}</div></div>
     </div>
-    {% empty %}
-    <p>No answers were saved for this attempt.</p>
-    {% endfor %}
+    <h1 class="quiz-focus-area" style="margin-bottom:.3rem">{{ attempt.quiz.topic }}</h1>
+    <h2>{% if p >= 80 %}Great work!{% elif p >= 50 %}Good progress.{% else %}Let's close those gaps.{% endif %}</h2>
+    {% if attempt.quiz.is_exam or attempt.time_used %}
+    <div class="exam-grade">
+      {% if attempt.quiz.is_exam %}<div><b>{{ attempt.score|floatformat:"-1" }} / {{ attempt.max_score|floatformat:"-1" }}</b><small>marks</small></div>{% endif %}
+      {% if attempt.time_used %}<div class="{% if attempt.overtime %}late{% endif %}"><b>{{ attempt.time_used }}</b><small>{% if attempt.time_limit %}of {{ attempt.time_limit }} min{% if attempt.overtime %} · over time{% endif %}{% else %}time taken{% endif %}</small></div>{% endif %}
+    </div>
+    {% endif %}
+    <div class="pills">
+      <span class="pill good">{{ counts.correct }} correct</span>
+      <span class="pill mid">{{ counts.partial }} partly right</span>
+      <span class="pill bad">{{ counts.incorrect }} missed</span>
+    </div>
+    {% if reread_pages %}
+    <div class="reread">
+      <i class="fas fa-book-open"></i> <strong>Pages to reread{% if doc %} in “{{ doc.title }}”{% endif %}:</strong>
+      {% for n in reread_pages %}{% if can_open_doc %}<a href="{% url 'read_page' doc.id n %}?back={{ request.path|urlencode }}">p. {{ n }}</a>{% else %}<span>p. {{ n }}</span>{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}
+    </div>
+    {% endif %}
+    <div class="action-row">
+      {% if can_practise %}
+      <form method="post" action="{% url 'practise_mistakes' attempt.id %}" data-loading="Building your practice quiz…">
+        {% csrf_token %}
+        <button class="btn-primary btn-small">Practise my mistakes</button>
+      </form>
+      {% endif %}
+      <a class="btn-soft" href="{% url 'take_quiz' attempt.quiz.id %}">Retake {% if attempt.quiz.is_exam %}exam{% else %}quiz{% endif %}</a>
+    </div>
+  </div>
+  {% endwith %}
 
-    <p class="final-result">Score: <span>{{ attempt.score }}/{{ total }}</span></p>
+  {% for r in responses %}
+  <div class="question-block {{ r.verdict }}">
+    {% if attempt.quiz.is_exam %}<span class="marks">{{ r.marks_earned|floatformat:"-1" }} / {{ r.question.marks|floatformat:"-1" }}</span>{% endif %}
+    <span class="verdict pill {% if r.verdict == 'correct' %}good{% elif r.verdict == 'partial' %}mid{% else %}bad{% endif %}">{% if r.verdict == 'correct' %}Correct{% elif r.verdict == 'partial' %}Partly right{% else %}Missed{% endif %}</span>
+    <h3 class="question-title">Question {{ forloop.counter }}:{% if r.question.source_page %} <span class="pill info">Book p. {{ r.question.source_page }}</span>{% endif %}</h3>
+    <p class="question-text">{{ r.question.question_text }}</p>
+    <p class="user-answer"><strong>Your answer:</strong> {{ r.answer|default:"(no answer)" }}</p>
+    {% if r.verdict != 'correct' and r.model_answer %}<p class="model"><strong>{% if r.question.is_mcq %}Correct answer{% else %}Model answer{% endif %}:</strong> {{ r.model_answer }}</p>{% endif %}
+    {% if r.missed_points %}<div class="missing"><strong>What was missing:</strong><ul>{% for m in r.missed_points %}<li>{{ m }}</li>{% endfor %}</ul></div>{% endif %}
+    {% if r.feedback %}<p class="tip"><strong>{% if r.question.is_mcq %}Why:{% else %}Tip:{% endif %}</strong> {{ r.feedback }}</p>{% endif %}
+    {% if r.learn %}
+    <div class="learn">
+      <strong>Learn this:</strong>
+      {% if r.question.source_page %}
+        {% if can_open_doc %}<a href="{% url 'read_page' doc.id r.question.source_page %}?back={{ request.path|urlencode }}" class="learn-book"><i class="fas fa-book-open"></i> Reread page {{ r.question.source_page }} of “{{ doc.title }}”</a>
+        {% else %}<span class="learn-book"><i class="fas fa-book-open"></i> Reread page {{ r.question.source_page }}{% if doc %} of “{{ doc.title }}”{% else %} of your book{% endif %}</span>{% endif %}
+      {% endif %}
+      <span class="learn-sub"><i class="fab fa-youtube"></i> Videos</span>
+      {% for v in r.learn.videos %}<a href="{{ v.url }}" target="_blank" rel="noopener">{{ v.title }}{% if v.channel %} <small>· {{ v.channel }}</small>{% endif %}</a>{% endfor %}
+      <a href="{{ r.learn.search_url }}" target="_blank" rel="noopener" class="learn-search">{% if r.learn.videos %}More videos{% else %}Watch videos on “{{ r.learn.query }}”{% endif %} →</a>
+    </div>
+    {% endif %}
+  </div>
+  {% empty %}
+  <p class="empty-note">No answers were saved for this attempt.</p>
+  {% endfor %}
+
+  <p class="final-result">Final result: <span>{% if attempt.quiz.is_exam %}{{ attempt.grade20|floatformat:"-1" }}/20{% else %}{{ attempt.score|floatformat:"-1" }}/{{ attempt.max_score|floatformat:"-1" }}{% endif %}</span></p>
 </div>
 {% endblock %}

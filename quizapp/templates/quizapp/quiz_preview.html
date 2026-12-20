@@ -1,18 +1,11 @@
-{% extends 'home/index.html' %}
-
-{% block description_and_cta %}
-{% endblock %}
-
-{% block quizzes %}
-{% endblock %}
-
+{% extends 'base.html' %}
+{% block title %}{{ quiz.topic }} · SkillCheck{% endblock %}
 {% block content %}
-<div class="quiz-detail-container">
+<div class="quiz-detail-container" data-aos="fade-up">
     <h1 class="quiz-topic">{{ quiz.topic }}</h1>
-    <h3 class="quiz-subtitle">Quiz about <span class="focus-area">{{ quiz.focus_area }}</span> by <span class="creator">{{ quiz.creator.username }}</span></h3>
-    <p class="num-questions">Number of questions: <strong>{{ num }}</strong></p>
-    <a href="/quiz/take/{{ quiz.id }}" class="take-quiz-btn">Take Quiz</a>
+    <h3 class="quiz-subtitle">Quiz about <span class="focus-area">{{ quiz.focus_area|default:quiz.topic }}</span> by <span class="creator">{{ quiz.creator.username }}</span></h3>
+    <p class="num-questions">Number of questions: <strong>{{ num }}</strong> · {{ quiz.get_difficulty_display }} · {{ quiz.get_question_type_display }} · {{ quiz.language }}</p>
+    {% if quiz.document %}<p class="num-questions">From your document “{{ quiz.document.title }}”, pages {{ quiz.page_from }}–{{ quiz.page_to }}</p>{% endif %}
+    <a href="{% url 'take_quiz' quiz.id %}" class="take-quiz-btn">Take Quiz</a>
 </div>
 {% endblock content %}
-
-

@@ -1,0 +1,6 @@
+{% extends '_error.html' %}
+{% block title %}Page expired · SkillCheck{% endblock %}
+{% block content %}{% with code=419 %}{{ block.super }}{% endwith %}{% endblock %}
+{% block heading %}This page expired.{% endblock %}
+{% block message %}For your security, forms only work for a while. Go back, refresh the page and send it again. If you were taking a quiz, copy your answers first.{% endblock %}
+{% block actions %}<a class="btn-primary btn-small" href="javascript:history.back()">Go back</a><a class="btn-soft" href="{% url 'home' %}">Home</a>{% endblock %}

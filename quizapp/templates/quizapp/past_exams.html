@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Past exams · SkillCheck{% endblock %}
+{% block content %}
+<section class="study-card" data-aos="fade-up">
+  <h2>Past exams</h2>
+  <p class="lead">Upload old tests from your course. SkillCheck writes new mock exams in the same style, theory only, so you can rehearse the real thing.</p>
+  {% include 'quizapp/_upload_form.html' with loading="Reading the exam… photos can take a minute" drop_title="Choose photos of the exam, or a PDF" drop_help="Up to 15 photos (JPG, PNG, WEBP), a PDF or a text file" %}
+</section>
+
+<section class="my-quizzes-section container">
+  <div class="my-quizzes-table-block" data-aos="fade-up">
+    {% if documents %}
+    <div class="my-quizzes-table-wrapper">
+      <table class="my-quizzes-table">
+        <thead><tr><th>Past exam</th><th>Pages</th><th>Mock exams</th><th></th></tr></thead>
+        <tbody>
+          {% for d in documents %}
+          <tr>
+            <td><strong>{{ d.title }}</strong><br><small>{{ d.filename }}{% if d.scanned %} · scanned{% endif %} · added {{ d.created_at|date:"j M Y" }}</small></td>
+            <td>{{ d.num_pages }}</td>
+            <td>{{ d.n_mocks }}</td>
+            <td class="doc-actions">
+              <a class="btn-primary btn-small" href="{% url 'quiz_create' %}?exam={{ d.id }}">Mock exam</a>
+              <a class="btn-soft btn-small" href="{% url 'edit_document' d.id %}">Check text</a>
+              <form method="post" action="{% url 'delete_document' d.id %}" onsubmit="return confirm('Delete this past exam? Mock exams made from it stay.');">
+                {% csrf_token %}<button class="btn-soft btn-small" type="submit">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if documents|length > 1 %}<p class="help center-help">Tip: tick several past exams when you create a mock exam, so it learns the pattern across years.</p>{% endif %}
+    {% else %}
+    <div class="my-quizzes-empty"><p>No past exams yet. Upload photos of an old test above.</p></div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

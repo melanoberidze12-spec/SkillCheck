@@ -1,0 +1,76 @@
+<form method="post" action="{% url 'quiz_create' %}" class="study-form" id="quizForm" data-loading="Writing your quiz…">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="full">{{ form.non_field_errors }}</div>{% endif %}
+  <div class="full">
+    <label>{{ form.mode.label }}</label>
+    <div class="type-picker mode-picker">
+      {% for radio in form.mode %}
+      <label class="type-option">{{ radio.tag }}<span>{{ radio.choice_label }}<small>{% if radio.data.value == 'exam' %}Marks out of 20, answers at the end{% else %}Learn as you go{% endif %}</small></span></label>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="full">
+    <label for="{{ form.topic.id_for_label }}">What are you studying?</label>
+    {{ form.topic }}
+    {{ form.topic.errors }}
+  </div>
+  <div class="full">
+    <label for="{{ form.focus_area.id_for_label }}">{{ form.focus_area.label }}</label>
+    {{ form.focus_area }}
+    <div class="help">Narrow it down to a chapter or the parts you find hard.</div>
+    {{ form.focus_area.errors }}
+  </div>
+  <div class="full source-row">
+    <div>
+      <label for="{{ form.document.id_for_label }}">{{ form.document.label }}</label>
+      {{ form.document }}
+      <div class="help">{% if form.fields.document.queryset %}Quiz yourself on your own book or notes.{% else %}<a href="{% url 'library' %}">Upload a book or notes</a> to study from your own material.{% endif %}</div>
+    </div>
+    <div class="page-range" data-page-range>
+      <div><label for="{{ form.page_from.id_for_label }}">{{ form.page_from.label }}</label>{{ form.page_from }}{{ form.page_from.errors }}</div>
+      <div><label for="{{ form.page_to.id_for_label }}">{{ form.page_to.label }}</label>{{ form.page_to }}{{ form.page_to.errors }}</div>
+    </div>
+  </div>
+  <div class="full exam-style" data-exam-style>
+    <label>{{ form.past_exams.label }}</label>
+    {% if form.fields.past_exams.queryset %}
+      <div class="check-list">
+        {% for box in form.past_exams %}<label class="check-option">{{ box.tag }}<span>{{ box.choice_label }}</span></label>{% endfor %}
+      </div>
+      <div class="help">New questions in the same style as your old tests. Practical parts are left out.</div>
+    {% else %}
+      <div class="help"><a href="{% url 'past_exams' %}">Upload photos of past exams</a> and your mock exam will copy their style.</div>
+    {% endif %}
+  </div>
+  <div class="full">
+    <label>Question type</label>
+    <div class="type-picker">
+      {% for radio in form.question_type %}
+      <label class="type-option">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>
+      {% endfor %}
+    </div>
+  </div>
+  <div>
+    <label for="{{ form.difficulty.id_for_label }}">Difficulty</label>
+    {{ form.difficulty }}
+  </div>
+  <div>
+    <label for="{{ form.num_questions.id_for_label }}">Number of Questions</label>
+    {{ form.num_questions }}
+    {{ form.num_questions.errors }}
+  </div>
+  <div>
+    <label for="{{ form.language.id_for_label }}">Language</label>
+    {{ form.language }}
+  </div>
+  <div class="full timer-row">
+    <label class="switch">{{ form.timer }}<span class="switch-ui" aria-hidden="true"></span><span>{{ form.timer.label }}</span></label>
+    <div class="timer-minutes" data-timer-minutes>
+      {{ form.time_limit }}<span>minutes</span>
+    </div>
+    {{ form.time_limit.errors }}
+  </div>
+  <div class="submit">
+    <button type="submit" class="btn-primary" data-submit-label>Generate my quiz</button>
+  </div>
+</form>

@@ -1,151 +1,63 @@
+{% extends 'base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SkillCheck</title>
 
-  <!-- Google Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+{% block content %}
+{% if user.is_authenticated %}
+  <section class="dash-hello" data-aos="fade-up">
+    <h2>Hi {{ user.first_name|default:user.username }}, what are we studying today?</h2>
+    <p>Type a topic and SkillCheck will quiz you on it.</p>
+  </section>
 
-  <!-- External CSS -->
-  <link rel="stylesheet" href="{% static 'quizapp/css/style.css' %}" />
-  <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      AOS.init({
-        duration: 800,
-        easing: 'ease-in-out',
-        once: true
-      });
-    });
-  </script>
-</head>
-<body class="theme-gradient">
+  <section class="study-card" data-aos="fade-up" data-aos-delay="100">
+    {% include 'quizapp/_quiz_form.html' %}
+  </section>
 
-  <div class="page-wrapper">
-    <!-- Navbar -->
-  {% if request.resolver_match.url_name not in 'register login' %}
-
-    <nav class="navbar">
-      <div class="nav-container">
-        <h1 class="logo">SkillCheck</h1>
-        <ul class="nav-links" id="nav-links">
-          <li><a href="/" class="{% if request.path == '/' %}active{% endif %}">Home</a></li>
-          <li><a href="{% url 'quizzes' %}" class="{% if request.resolver_match.url_name == 'quizzes' %}active{% endif %}">Quizzes</a></li>
-          <li><a href="/my-quizzes/" class="{% if request.path == '/my-quizzes/' %}active{% endif %}">My Quizzes</a></li>
-          <li><a href="{% url 'my_attempts' %}" class="{% if request.resolver_match.url_name == 'my_attempts' %}active{% endif %}">My Attempts</a></li>
-          <li><a href="/about/" class="{% if request.path == '/about/' %}active{% endif %}">About</a></li>
-
-          {% if user.is_authenticated %}
-            <li><a href="{% url 'logout' %}">Log Out</a></li>
-          {% else %}
-            <li><a href="{% url 'login' %}" class="{% if request.path == '/login/' %}active{% endif %}">Log In</a></li>
-            <li><a href="{% url 'register' %}" class="{% if request.path == '/register/' %}active{% endif %}">Register</a></li>
-          {% endif %}
-        </ul>
-
-        <div class="burger" id="burger">
-          <span></span><span></span><span></span>
-        </div>
-      </div>
-    </nav>
+  {% if not stats %}
+  <a class="lp-newbie" href="{% url 'welcome' %}#demo" data-aos="fade-up">
+    <span class="lp-play-dot" aria-hidden="true"><i class="fas fa-play"></i></span>
+    <span><strong>New here? Watch the 2-minute demo</strong><small>See how mock exams, book pages and the mistake loop work.</small></span>
+  </a>
   {% endif %}
 
-    <!-- Main Content Container -->
-    <main class="container">
-      {% block content %}{% endblock %}
+  {% if stats %}
+  <section class="stats-row">
+    <div class="stat-card" data-aos="fade-up" data-aos-delay="100"><b>{{ stats.attempts }}</b><span>quizzes taken</span></div>
+    <div class="stat-card" data-aos="fade-up" data-aos-delay="200"><b>{{ stats.avg }}%</b><span>average score</span></div>
+    <div class="stat-card" data-aos="fade-up" data-aos-delay="300"><b>{{ stats.best }}%</b><span>best score</span></div>
+  </section>
 
-      {% block description_and_cta %}
-          {% if request.resolver_match.url_name not in 'register login' %}
-
-      <section class="hero-section" data-aos="fade-up">
-        <div class="hero-text">
-            <h2 data-aos="fade-right">Master Your Knowledge</h2>
-            <p data-aos="fade-left" data-aos-delay="200">
-              Generate quizzes with AI, test your skills, and track your learning journey.
-            </p>
-            <a href="/quiz/create/" class="btn-primary" data-aos="zoom-in" data-aos-delay="400">
-              Create Your First Quiz
-            </a>
-
+  <section class="dash-grid">
+    <div class="panel" data-aos="fade-up">
+      <h3>Needs practice</h3>
+      {% for t in stats.weak_topics %}
+      <div class="topic-row">
+        <div>
+          <strong>{{ t.topic }}</strong>
+          <div class="meter"><i style="width: {{ t.avg }}%"></i></div>
+          <small>{{ t.avg }}% average over {{ t.count }} quiz{{ t.count|pluralize:"zes" }}</small>
         </div>
-      </section>
-
-          <section class="how-it-works-section container" id="how-it-works">
-          <h2 class="section-title" data-aos="fade-up">How to Create a Quiz</h2>
-          <div class="steps-wrapper">
-            <div class="step" data-aos="fade-up" data-aos-delay="100">
-              <span class="step-number">1</span>
-              <h3>Choose Topic & Difficulty</h3>
-              <p>Select your quiz topic, set difficulty level and number of questions.</p>
-            </div>
-            <div class="step" data-aos="fade-up" data-aos-delay="200">
-              <span class="step-number">2</span>
-              <h3>Generate with AI</h3>
-              <p>Click generate and let AI create your quiz questions instantly.</p>
-            </div>
-            <div class="step" data-aos="fade-up" data-aos-delay="300">
-              <span class="step-number">3</span>
-              <h3>Start Quiz & Get Scored</h3>
-              <p>Answer the questions, submit, and get scored immediately.</p>
-            </div>
-          </div>
-        </section>
-
-
-          {% endif %}
-
-      {% endblock %}
-    </main>
-
-    <!-- Footer -->
-<hr style="border: none; height: 1px; background-color: #eaeaea; margin: 0;" />
-
-<footer class="footer">
-  <div class="footer-row">
-    <!-- Left: Logo -->
-    <div class="footer-brand">
-      <h2>SkillCheck</h2>
-      <p class="tagline">Build for Learners by Learners</p>
+        <form method="post" action="{% url 'practise_mistakes' t.latest_attempt.id %}" data-loading="Building…">
+          {% csrf_token %}
+          <button class="btn-primary btn-small">Practise</button>
+        </form>
+      </div>
+      {% empty %}
+      <p class="empty-note">You're above 80% on everything so far. Try something harder!</p>
+      {% endfor %}
     </div>
-
-    <!-- Center: Contact -->
-    <div class="footer-info">
-      <p>An AI study tool: pick a topic, get quizzed, learn from your mistakes.</p>
+    <div class="panel" data-aos="fade-up" data-aos-delay="100">
+      <h3>Recent <a class="see-all" href="{% url 'my_attempts' %}">See all</a></h3>
+      {% for a in stats.recent %}
+      <a class="recent-row" href="{% url 'attempt' a.id %}">
+        <span><strong>{{ a.quiz.topic }}</strong><small>{{ a.submitted_at|timesince }} ago</small></span>
+        <span class="pill {% if a.percent >= 80 %}good{% elif a.percent >= 50 %}mid{% else %}bad{% endif %}">{{ a.percent }}%</span>
+      </a>
+      {% endfor %}
     </div>
+  </section>
+  {% endif %}
 
-    <!-- Right: Socials -->
-    <div class="footer-socials">
-    <p class="footer-socials-label">Built by Melano Beridze</p>
-      <a href="https://github.com/melanoberidze12-spec" aria-label="GitHub"><i class="fab fa-github"></i></a>
-      <a href="https://www.linkedin.com/in/melano-beridze-2a035525a/" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-    </div>
-  </div>
-
-  <div class="footer-bottom">
-    <p>&copy; {% now "Y" %} SkillCheck</p>
-  </div>
-</footer>
-
-  </div>
-
-  <!-- Scripts -->
-  <script src="{% static 'quizapp/js/script.js' %}"></script>
-    <ul class="animated-bg">
-      <li></li><li></li><li></li><li></li><li></li>
-    </ul>
-<!-- Cookie Notification Banner -->
-<div id="cookie-banner" class="cookie-banner">
-  <p><i class="fas fa-cookie-bite" style="margin-right: 8px; color: #6c63ff;"></i>
-     This website uses cookies to ensure you get the best experience on SkillCheck.
-  </p>
-  <button id="accept-cookies" class="btn-primary">Accept</button>
-</div>
-
-
-  </body>
-</html>
+{% else %}
+  {% include 'home/_landing.html' %}
+{% endif %}
+{% endblock %}

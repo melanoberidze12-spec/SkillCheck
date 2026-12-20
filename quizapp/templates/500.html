@@ -1,0 +1,19 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Something went wrong · SkillCheck</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'quizapp/css/style.css' %}">
+</head>
+<body class="theme-gradient">
+  <main class="container">
+    <section class="error-page">
+      <p class="error-code" aria-hidden="true">500</p>
+      <h1>Something broke on our side.</h1>
+      <p class="lead">It's not you. Please try again in a minute. If you were taking a quiz, your answers weren't lost if you go back.</p>
+      <div class="action-row"><a class="btn-primary btn-small" href="/">Back to SkillCheck</a></div>
+    </section>
+  </main>
+</body>
+</html>

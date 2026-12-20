@@ -1,0 +1,131 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}SkillCheck{% endblock %}</title>
+  <meta name="description" content="SkillCheck turns any topic into an AI-graded quiz with model answers and tips, so you learn by being tested.">
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <!-- External CSS -->
+  <link rel="stylesheet" href="{% static 'quizapp/css/style.css' %}" />
+  <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.AOS) AOS.init({ duration: 800, easing: 'ease-in-out', once: true });
+    });
+  </script>
+</head>
+<body class="theme-gradient">
+
+  <div class="page-wrapper">
+  {% with name=request.resolver_match.url_name %}
+  {% if name != 'register' and name != 'login' %}
+    <header class="site-nav" id="site-nav">
+      <div class="nav-inner">
+        <a class="brand" href="{% url 'home' %}" aria-label="SkillCheck home">
+          <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="brand-name">Skill<b>Check</b></span>
+        </a>
+
+        <nav class="nav-main" id="nav-links" aria-label="Main">
+          {% if user.is_authenticated %}
+          <a href="{% url 'home' %}" class="{% if name == 'home' %}active{% endif %}">Dashboard</a>
+          <a href="{% url 'my_quizzes' %}" class="{% if name == 'my_quizzes' or name == 'quiz_attempts' %}active{% endif %}">My quizzes</a>
+          <a href="{% url 'my_attempts' %}" class="{% if name == 'my_attempts' or name == 'attempt' %}active{% endif %}">Results</a>
+          <a href="{% url 'library' %}" class="{% if name == 'library' or name == 'read_page' %}active{% endif %}">Library</a>
+          <a href="{% url 'past_exams' %}" class="{% if name == 'past_exams' %}active{% endif %}">Past exams</a>
+          <a href="{% url 'quizzes' %}" class="{% if name == 'quizzes' or name == 'quiz_preview' %}active{% endif %}">Explore</a>
+          <a class="nav-mobile-only" href="{% url 'quiz_create' %}">+ New quiz</a>
+          <form class="nav-mobile-only" method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Log out</button></form>
+          {% else %}
+          <a href="{% url 'quizzes' %}" class="{% if name == 'quizzes' %}active{% endif %}">Explore</a>
+          <a href="{% url 'about' %}" class="{% if name == 'about' %}active{% endif %}">About</a>
+          <a href="{% url 'case_study' %}" class="{% if name == 'case_study' %}active{% endif %}">How it's built</a>
+          <a class="nav-mobile-only" href="{% url 'login' %}">Log in</a>
+          <a class="nav-mobile-only" href="{% url 'register' %}">Create account</a>
+          {% endif %}
+        </nav>
+
+        <div class="nav-actions">
+          {% if user.is_authenticated %}
+          <a class="nav-cta" href="{% url 'quiz_create' %}"><span aria-hidden="true">+</span> New quiz</a>
+          <details class="account">
+            <summary aria-label="Account menu"><span class="avatar">{{ user.first_name|default:user.username|slice:":1"|upper }}</span></summary>
+            <div class="account-menu" role="menu">
+              <p class="account-name">{{ user.get_full_name|default:user.username }}<small>{{ user.email }}</small></p>
+              <a href="{% url 'welcome' %}">Watch the demo</a>
+              <a href="{% url 'about' %}">About SkillCheck</a>
+              <a href="{% url 'case_study' %}">Case study</a>
+              <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Log out</button></form>
+            </div>
+          </details>
+          {% else %}
+          <a class="nav-text" href="{% url 'login' %}">Log in</a>
+          <a class="nav-cta" href="{% url 'register' %}">Get started</a>
+          {% endif %}
+        </div>
+
+        <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+          <span></span><span></span>
+        </button>
+      </div>
+    </header>
+  {% endif %}
+  {% endwith %}
+
+    <main class="container">
+      {% if messages %}
+      <div class="messages">
+        {% for message in messages %}<div class="message {{ message.tags }}" role="status">{{ message }}</div>{% endfor %}
+      </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+
+<hr style="border: none; height: 1px; background-color: #eaeaea; margin: 0;" />
+
+<footer class="footer">
+  <div class="footer-row">
+    <div class="footer-brand">
+      <h2>SkillCheck</h2>
+      <p class="tagline">Built for Learners by a Learner</p>
+    </div>
+
+    <div class="footer-info">
+      <p>Pick a topic, get quizzed by AI,</p>
+      <p>and learn from every mistake.</p>
+      <p><a class="quiz-link" href="{% url 'welcome' %}">Watch the 2-min demo</a> · <a class="quiz-link" href="{% url 'case_study' %}">Case study</a></p>
+    </div>
+
+    <div class="footer-socials">
+      <a href="https://github.com/melanoberidze12-spec" aria-label="GitHub"><i class="fab fa-github"></i></a>
+      <a href="https://www.linkedin.com/in/melano-beridze-2a035525a/" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+      <a href="https://www.facebook.com/melano.beridze.2025" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <p>&copy; {% now "Y" %} SkillCheck. Built for educational purposes only.</p>
+  </div>
+</footer>
+
+  </div>
+
+  <script src="{% static 'quizapp/js/script.js' %}"></script>
+    <ul class="animated-bg">
+      <li></li><li></li><li></li><li></li><li></li>
+    </ul>
+<div id="cookie-banner" class="cookie-banner">
+  <p><i class="fas fa-cookie-bite" style="margin-right: 8px; color: #6c63ff;"></i>
+     This website uses cookies to keep you logged in on SkillCheck.
+  </p>
+  <button id="accept-cookies" class="btn-primary">Accept</button>
+</div>
+</body>
+</html>

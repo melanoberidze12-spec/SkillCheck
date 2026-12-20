@@ -1,0 +1,107 @@
+{% load static %}
+  <section class="lp-hero">
+    <div class="lp-hero-text" data-aos="fade-up">
+      <span class="lp-kicker">For students in exam season</span>
+      <h1>Rehearse your <span class="lp-hl">real exam</span>, not just your notes.</h1>
+      <p class="lp-lead">Upload your old exams and your course book. SkillCheck writes mock exams in your professor's style, grades your answers fairly, and turns every mistake into your next quiz.</p>
+      <div class="lp-actions">
+        <a href="{% url 'register' %}" class="btn-primary">Start for free</a>
+        <a href="#demo" class="lp-watch" data-play-demo><span class="lp-play-dot" aria-hidden="true"><i class="fas fa-play"></i></span>Watch the 2-min demo</a>
+      </div>
+      <p class="lp-note">Free to use · English, Georgian, Portuguese, German, Spanish and French</p>
+    </div>
+
+    <div class="lp-hero-art" data-aos="fade-left" data-aos-delay="150" aria-hidden="true">
+      <div class="lp-card">
+        <div class="lp-card-top">
+          <div class="lp-ring" style="--p: 55"><div><b>11</b><small>out of 20</small></div></div>
+          <div>
+            <span class="pill info">Mock exam · 15 min</span>
+            <h3>Processes &amp; Threads</h3>
+            <p>Written in the style of your past exams</p>
+          </div>
+        </div>
+        <ul class="lp-rows">
+          <li><span class="lp-tick ok"><i class="fas fa-check"></i></span>What does wait() return with no children?<b>3 / 3</b></li>
+          <li><span class="lp-tick mid"><i class="fas fa-adjust"></i></span>Zombie vs orphan process<b>2.5 / 5</b></li>
+          <li><span class="lp-tick bad"><i class="fas fa-times"></i></span>waitpid() vs wait()<b>0 / 4</b></li>
+        </ul>
+        <div class="lp-chips">
+          <span><i class="fas fa-book-open"></i> Reread page 26</span>
+          <span><i class="fab fa-youtube"></i> Videos on this idea</span>
+        </div>
+      </div>
+      <div class="lp-float"><small>Mistakes</small><b><span class="r">2</span> → <span class="r">1</span> → <span class="g">0</span></b></div>
+    </div>
+  </section>
+
+  <section class="lp-demo" id="demo">
+    <div class="lp-head" data-aos="fade-up">
+      <h2>See it in action</h2>
+      <p>Two minutes, from photos of an old exam to zero mistakes.</p>
+    </div>
+    <div class="lp-frame" data-aos="zoom-in">
+      <div class="lp-frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>skillcheck · demo</span></div>
+      <div class="lp-video">
+        <video id="demoVideo" preload="none" playsinline poster="{% static 'quizapp/media/skillcheck-demo-poster.jpg' %}">
+          <source src="{% url 'demo_video' %}" type="video/mp4">
+          Your browser can't play this video. <a href="{% url 'demo_video' %}">Download it</a>.
+        </video>
+        <button class="lp-bigplay" type="button" data-play-demo aria-label="Play the demo video"><i class="fas fa-play"></i></button>
+      </div>
+    </div>
+    <div class="lp-chapters" aria-label="Jump to a part of the video">
+      <button type="button" data-seek="0">The problem <small>0:00</small></button>
+      <button type="button" data-seek="20">Past exams <small>0:20</small></button>
+      <button type="button" data-seek="31">Mock exam <small>0:31</small></button>
+      <button type="button" data-seek="47">Your book <small>0:47</small></button>
+      <button type="button" data-seek="56">Feedback <small>0:56</small></button>
+      <button type="button" data-seek="89">Mistake loop <small>1:29</small></button>
+    </div>
+  </section>
+
+  <section class="how-it-works-section container" id="how-it-works">
+    <h2 class="section-title" data-aos="fade-up">How SkillCheck Works</h2>
+    <div class="steps-wrapper lp-steps">
+      <div class="step" data-aos="fade-up" data-aos-delay="100">
+        <span class="step-number">1</span>
+        <h3>Upload old exams</h3>
+        <p>Photos or a PDF. SkillCheck reads them and you check the text.</p>
+      </div>
+      <div class="step" data-aos="fade-up" data-aos-delay="200">
+        <span class="step-number">2</span>
+        <h3>Take a mock exam</h3>
+        <p>New questions in your professor's style, graded out of 20, with a timer.</p>
+      </div>
+      <div class="step" data-aos="fade-up" data-aos-delay="300">
+        <span class="step-number">3</span>
+        <h3>See what you missed</h3>
+        <p>Points for what's right, the correct answer, the book page to reread and videos.</p>
+      </div>
+      <div class="step" data-aos="fade-up" data-aos-delay="400">
+        <span class="step-number">4</span>
+        <h3>Repeat until zero</h3>
+        <p>One click builds a new quiz from your mistakes, until none are left.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lp-loop">
+    <div class="lp-loop-text" data-aos="fade-right">
+      <span class="lp-kicker">The mistake loop</span>
+      <h2>Rereading feels like studying. Fixing mistakes is studying.</h2>
+      <p>Every quiz ends with the things you got wrong. SkillCheck turns exactly those into a new quiz, and again, until there's nothing left to fix. That's how a topic sticks.</p>
+    </div>
+    <ol class="lp-loop-art" data-aos="fade-left" aria-label="Quiz 1: 2 mistakes. Quiz 2: 1 mistake. Quiz 3: no mistakes.">
+      <li><span>Quiz 1</span><i class="ok"></i><i class="bad"></i><i class="ok"></i><i class="ok"></i><i class="bad"></i><b class="r">2 mistakes</b></li>
+      <li><span>Quiz 2</span><i class="ok"></i><i class="bad"></i><i class="ok"></i><b class="r">1 mistake</b></li>
+      <li><span>Quiz 3</span><i class="ok"></i><i class="ok"></i><i class="ok"></i><b class="g">0 mistakes</b></li>
+    </ol>
+  </section>
+
+  <section class="lp-cta" data-aos="zoom-in">
+    <h2>Your next exam, rehearsed.</h2>
+    <p>Bring an old test and your course book. The first mock exam takes about a minute.</p>
+    <a href="{% url 'register' %}" class="btn-primary">Create your free account</a>
+    <a class="quiz-link" href="{% url 'case_study' %}">Or read how it's built →</a>
+  </section>

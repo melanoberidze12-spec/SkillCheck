@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}{{ doc.title }} · page {{ page }} · SkillCheck{% endblock %}
+{% block content %}
+<section class="study-card reader" data-aos="fade-up">
+  <div class="reader-top">
+    {% if back %}<a class="quiz-link" href="{{ back }}">← Back to my results</a>{% else %}<a class="quiz-link" href="{% url 'library' %}">← Library</a>{% endif %}
+    <span class="pill info">Page {{ page }} of {{ doc.num_pages }}</span>
+  </div>
+  <h2>{{ doc.title }}</h2>
+  <div class="reader-text">{{ text|default:"(This page has no text.)"|linebreaks }}</div>
+  <p class="help">Page numbers count from the first page of the file, so they can differ from the numbers printed in the book.</p>
+  <div class="reader-nav">
+    {% if prev %}<a class="btn-soft btn-small" href="{% url 'read_page' doc.id prev %}{% if back %}?back={{ back|urlencode }}{% endif %}">← Page {{ prev }}</a>{% else %}<span></span>{% endif %}
+    <a class="btn-primary btn-small" href="{% url 'quiz_create' %}?document={{ doc.id }}&topic={{ doc.title|urlencode }}&page_from={{ page }}&page_to={{ page }}">Quiz me on this page</a>
+    {% if next %}<a class="btn-soft btn-small" href="{% url 'read_page' doc.id next %}{% if back %}?back={{ back|urlencode }}{% endif %}">Page {{ next }} →</a>{% else %}<span></span>{% endif %}
+  </div>
+</section>
+{% endblock %}

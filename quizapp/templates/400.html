@@ -1,0 +1,5 @@
+{% extends '_error.html' %}
+{% block title %}Bad request · SkillCheck{% endblock %}
+{% block content %}{% with code=400 %}{{ block.super }}{% endwith %}{% endblock %}
+{% block heading %}Something about that request looked off.{% endblock %}
+{% block message %}Please go back and try again. If you typed the address yourself, check it for mistakes.{% endblock %}

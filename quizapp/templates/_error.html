@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}{{ code }} · SkillCheck{% endblock %}
+{% block content %}
+<section class="error-page" data-aos="fade-up">
+  <p class="error-code" aria-hidden="true">{{ code }}</p>
+  <h1>{% block heading %}{% endblock %}</h1>
+  <p class="lead">{% block message %}{% endblock %}</p>
+  <div class="action-row">
+    {% block actions %}
+    <a class="btn-primary btn-small" href="{% url 'home' %}">Go to {% if user.is_authenticated %}my dashboard{% else %}the home page{% endif %}</a>
+    <a class="btn-soft" href="{% url 'quizzes' %}">Explore quizzes</a>
+    {% endblock %}
+  </div>
+</section>
+{% endblock %}

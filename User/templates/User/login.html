@@ -1,10 +1,10 @@
-{% extends 'home/index.html' %}
+{% extends 'base.html' %}
 {% load static %}
 
-{% block description_and_cta %}{% endblock %}
 
 {% block content %}
 <div class="login-container">
+    <h1 class="logo" style="text-align:center;margin:0 0 .5rem"><a href="/" style="color:#6c63ff;text-decoration:none">SkillCheck</a></h1>
     <h2 class="login-title">Login</h2>
     <form method="post" id="loginForm" class="login-form" novalidate>
         {% csrf_token %}
@@ -35,7 +35,4 @@
 </div>
 {% endblock %}
 
-{% block extra_js %}
-<script src="{% static 'quizapp/js/script.js' %}"></script>
-{% endblock %}
 

@@ -1,21 +1,41 @@
-{% extends 'home/index.html' %}
-{% load static %}
-
-{% block description_and_cta %}
-    <!-- Empty block to avoid rendering description and CTA button -->
-{% endblock %}
-
+{% extends 'base.html' %}
+{% block title %}{{ quiz.topic }} · SkillCheck{% endblock %}
 {% block content %}
-<div class="no-copy">
-    <div>
-        <h1>Quiz about {{ quiz.focus_area }}</h1>
-        {% for message in messages %}<p class="form-error">{{ message }}</p>{% endfor %}
-        <form method="post" id="quizTakeForm">
-            {% csrf_token %}
-            {{ form.as_p }}
-            <button type="submit">Submit Quiz</button>
-        </form>
+<div class="no-copy" data-aos="fade-up">
+  {% if quiz.source_attempt_id %}<span class="pill info practice-badge">Practice from your mistakes</span>{% endif %}
+  {% if quiz.is_exam %}<span class="pill info practice-badge">Mock exam · {{ total_marks|floatformat:"-1" }} marks</span>{% endif %}
+  <h1>{{ quiz.topic }}</h1>
+  <p class="quiz-meta">{% if quiz.focus_area %}{{ quiz.focus_area }} · {% endif %}{{ quiz.get_difficulty_display }}{% if quiz.language != 'English' %} · {{ quiz.language }}{% endif %}{% if quiz.document %} · from “{{ quiz.document.title }}”, pages {{ quiz.page_from }}–{{ quiz.page_to }}{% endif %}</p>
+  <form method="post" id="quizTakeForm" data-quiz data-loading="Grading your answers…"{% if remaining is not None %} data-remaining="{{ remaining }}"{% endif %}>
+    {% csrf_token %}
+    {% if remaining is not None %}
+    <div class="exam-timer" data-timer role="timer" aria-live="off">
+      <i class="far fa-clock" aria-hidden="true"></i>
+      <span data-timer-text>{{ quiz.time_limit }}:00</span>
+      <small>left of {{ quiz.time_limit }} min</small>
     </div>
+    {% endif %}
+    <div class="quiz-progress">
+      <small data-progress-label>0 of {{ rows|length }} answered</small>
+      <div class="meter"><i data-progress style="width:0%"></i></div>
+    </div>
+    {% for r in rows %}
+    <div class="q-item" data-q>
+      <div class="q-num">Question {{ forloop.counter }} of {{ rows|length }}{% if quiz.is_exam %} · {{ r.question.marks|floatformat:"-1" }} mark{{ r.question.marks|pluralize }}{% endif %}{% if r.question.is_mcq %} · choose one{% endif %}{% if r.question.source_page %} · page {{ r.question.source_page }}{% endif %}</div>
+      {% if r.question.is_mcq %}
+        <p class="q-label">{{ r.question.question_text }}</p>
+        <div class="mcq-options">
+          {% for radio in r.field %}<label class="mcq-option">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}
+        </div>
+      {% else %}
+        <label for="{{ r.field.id_for_label }}">{{ r.question.question_text }}</label>
+        {{ r.field }}
+      {% endif %}
+      {{ r.field.errors }}
+    </div>
+    {% endfor %}
+    <button type="submit">{% if quiz.is_exam %}Hand in exam{% else %}Submit Quiz{% endif %}</button>
+    <p class="hint">Skipped questions count as 0. You'll see model answers after you submit.{% if remaining is not None %} When the time runs out, your answers are handed in automatically.{% endif %}</p>
+  </form>
 </div>
 {% endblock content %}
-

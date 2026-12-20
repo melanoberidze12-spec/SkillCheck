@@ -42,6 +42,16 @@ AI_PROVIDER = config('AI_PROVIDER', default='gemini')
 AI_MODEL = config('AI_MODEL', default='')
 GEMINI_API_KEY = config('GEMINI_API_KEY', default='')
 GROQ_API_KEY = config('GROQ_API_KEY', default='')
+# Optional: free YouTube Data API v3 key for real video titles (otherwise we link to a YouTube search)
+YOUTUBE_API_KEY = config('YOUTUBE_API_KEY', default='')
+
+# Uploads (study documents)
+DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
+FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
+MAX_DOCUMENT_MB = 60  # total per upload (15 phone photos fit)
+
+# Most AI requests one account may make per hour (protects the free API quota). 0 = no limit.
+AI_HOURLY_LIMIT = config('AI_HOURLY_LIMIT', default=40, cast=int)
 
 
 # Application definition
@@ -152,3 +162,38 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 LOGIN_URL = '/user/login/'
+
+# Security
+# Pages may not be shown inside frames on other sites, the browser must trust our content types,
+# and other sites only learn our domain (not the full page address) when users click a link.
+X_FRAME_OPTIONS = 'DENY'
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = 'same-origin'
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 14  # two weeks
+CSRF_FAILURE_VIEW = 'quizapp.views.csrf_failure'
+CSRF_TRUSTED_ORIGINS = config('CSRF_TRUSTED_ORIGINS', default='', cast=Csv())
+
+if not DEBUG:
+    # Only when the site is live (HTTPS). Turn SECURE_SSL_REDIRECT off if your host already redirects.
+    SECURE_SSL_REDIRECT = config('SECURE_SSL_REDIRECT', default=True, cast=bool)
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = config('SECURE_HSTS_SECONDS', default=3600, cast=int)
+    if config('BEHIND_PROXY', default=False, cast=bool):
+        SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+# Login protection: lock an account+address out for a while after repeated wrong passwords.
+LOGIN_MAX_FAILURES = 5
+LOGIN_LOCKOUT_SECONDS = 15 * 60
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {'console': {'class': 'logging.StreamHandler'}},
+    'loggers': {
+        'ai': {'handlers': ['console'], 'level': 'INFO'},
+        'django.request': {'handlers': ['console'], 'level': 'ERROR'},
+        'django.security': {'handlers': ['console'], 'level': 'WARNING'},
+    },
+}

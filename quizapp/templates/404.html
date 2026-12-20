@@ -1,0 +1,5 @@
+{% extends '_error.html' %}
+{% block title %}Page not found · SkillCheck{% endblock %}
+{% block content %}{% with code=404 %}{{ block.super }}{% endwith %}{% endblock %}
+{% block heading %}This page skipped class.{% endblock %}
+{% block message %}We couldn't find what you were looking for. The link may be old, or the quiz may have been deleted.{% endblock %}

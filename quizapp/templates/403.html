@@ -1,0 +1,5 @@
+{% extends '_error.html' %}
+{% block title %}Not allowed · SkillCheck{% endblock %}
+{% block content %}{% with code=403 %}{{ block.super }}{% endwith %}{% endblock %}
+{% block heading %}That one isn't yours to open.{% endblock %}
+{% block message %}This quiz, attempt or document belongs to someone else, or it's private.{% endblock %}

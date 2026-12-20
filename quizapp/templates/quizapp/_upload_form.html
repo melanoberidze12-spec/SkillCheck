@@ -1,0 +1,18 @@
+<form method="post" enctype="multipart/form-data" class="study-form" data-loading="{{ loading }}">
+  {% csrf_token %}
+  <div class="full">
+    <label class="dropzone" for="{{ form.files.id_for_label }}" data-dropzone>
+      <i class="fas fa-cloud-arrow-up" aria-hidden="true"></i>
+      <strong>{{ drop_title }}</strong>
+      <span data-dropzone-text>{{ drop_help }}</span>
+      {{ form.files }}
+    </label>
+    {{ form.files.errors }}
+  </div>
+  <div class="full">
+    <label for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
+    {{ form.title }}
+  </div>
+  <div class="submit"><button type="submit" class="btn-primary">Upload</button></div>
+  <p class="help full">Photos: one page per photo, taken from straight above in good light. Gemini types them up, then you check the text before it's used. Only the text is saved, never the photos.</p>
+</form>

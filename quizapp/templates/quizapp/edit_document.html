@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Check the text · {{ doc.title }} · SkillCheck{% endblock %}
+{% block content %}
+<section class="study-card reader" data-aos="fade-up">
+  <div class="reader-top">
+    <a class="quiz-link" href="{% if doc.kind == 'exam' %}{% url 'past_exams' %}{% else %}{% url 'library' %}{% endif %}">← {% if doc.kind == 'exam' %}Past exams{% else %}Library{% endif %}</a>
+    <span class="pill info">{{ doc.num_pages }} page{{ doc.num_pages|pluralize }}</span>
+  </div>
+  <h2>Check the text</h2>
+  <p class="lead">{% if doc.scanned %}This was read from photos. Fix anything that was misread (numbers and formulas especially){% else %}Edit the text if anything is wrong{% endif %}. Questions will be written from exactly this text.</p>
+  <form method="post" class="study-form edit-doc">
+    {% csrf_token %}
+    <div class="full">
+      <label for="id_title">Title</label>
+      <input type="text" id="id_title" name="title" value="{{ doc.title }}" maxlength="200" required>
+    </div>
+    {% for n, text in pages %}
+    <div class="full">
+      <label for="id_page_{{ n }}">Page {{ n }}</label>
+      <textarea id="id_page_{{ n }}" name="page_{{ n }}" rows="10" maxlength="20000">{{ text }}</textarea>
+    </div>
+    {% endfor %}
+    <div class="submit edit-actions">
+      <button type="submit" name="next" value="quiz" class="btn-primary">Save and {% if doc.kind == 'exam' %}make a mock exam{% else %}make a quiz{% endif %}</button>
+      <button type="submit" name="next" value="list" class="btn-soft">Just save</button>
+    </div>
+  </form>
+</section>
+{% endblock %}
