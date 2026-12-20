@@ -1830,3 +1830,4 @@ label.dropzone input[type=file] { position: absolute; inset: 0; opacity: 0; curs
 .lp-newbie:hover { transform: translateY(-2px); }
 .lp-newbie strong { display: block; font-size: 1.05rem; }
 .lp-newbie small { color: rgba(255, 255, 255, .7); font-size: .92rem; }
+.site-footer-sep { border: none; height: 1px; background-color: #eaeaea; margin: 0; }

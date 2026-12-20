@@ -31,6 +31,32 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // Dark mode toggle (remembers the choice; otherwise follows the system setting)
+  const root = document.documentElement;
+  const toggle = document.querySelector('[data-theme-toggle]');
+  const label = () => {
+    if (!toggle) return;
+    const dark = root.getAttribute('data-theme') === 'dark';
+    toggle.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    toggle.title = dark ? 'Light mode' : 'Dark mode';
+  };
+  if (toggle) {
+    toggle.addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+      label();
+    });
+  }
+  const sys = window.matchMedia('(prefers-color-scheme: dark)');
+  const follow = (e) => {
+    let saved = null;
+    try { saved = localStorage.getItem('theme'); } catch (err) {}
+    if (!saved) { root.setAttribute('data-theme', e.matches ? 'dark' : 'light'); label(); }
+  };
+  if (sys.addEventListener) sys.addEventListener('change', follow);
+  label();
+
   // Navigation: shadow once the page scrolls; close the account menu on outside click or Escape
   const siteNav = document.getElementById('site-nav');
   if (siteNav) {

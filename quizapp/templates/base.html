@@ -12,6 +12,16 @@
 
   <!-- External CSS -->
   <link rel="stylesheet" href="{% static 'quizapp/css/style.css' %}" />
+  <link rel="stylesheet" href="{% static 'quizapp/css/dark.css' %}" />
+  <script>
+    /* Theme before first paint: saved choice, otherwise the system setting. */
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('theme'); } catch (e) {}
+      var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    })();
+  </script>
   <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
@@ -53,6 +63,9 @@
         </nav>
 
         <div class="nav-actions">
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Dark mode">
+            <i class="fas fa-moon" aria-hidden="true"></i><i class="fas fa-sun" aria-hidden="true"></i>
+          </button>
           {% if user.is_authenticated %}
           <a class="nav-cta" href="{% url 'quiz_create' %}"><span aria-hidden="true">+</span> New quiz</a>
           <details class="account">
@@ -88,7 +101,7 @@
       {% block content %}{% endblock %}
     </main>
 
-<hr style="border: none; height: 1px; background-color: #eaeaea; margin: 0;" />
+<hr class="site-footer-sep" />
 
 <footer class="footer">
   <div class="footer-row">
