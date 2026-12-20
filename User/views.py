@@ -5,6 +5,7 @@ from django.views.decorators.http import require_POST
 from django.shortcuts import render, redirect
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.contrib.auth import login, authenticate, logout
+from django.contrib.auth.decorators import login_required
 from .forms import CustomUserCreationForm
 
 def register(request):
@@ -63,3 +64,26 @@ def user_logout(request):
     logout(request)
     messages.info(request, 'You are logged out. See you next study session!')
     return redirect('login')
+
+
+@login_required
+def delete_account(request):
+    """Delete the account and everything in it (quizzes, results, uploads, Google link).
+    Asks for the password, or for the username when the account only signs in with Google."""
+    user = request.user
+    has_password = user.has_usable_password()
+    error = None
+    if request.method == 'POST':
+        if has_password:
+            ok = user.check_password(request.POST.get('password', ''))
+            error = None if ok else 'That password is not right.'
+        else:
+            ok = request.POST.get('confirm', '').strip() == user.username
+            error = None if ok else 'Type your username exactly as shown to confirm.'
+        if ok:
+            logout(request)
+            user.delete()
+            messages.success(request, 'Your account and all your data have been deleted.')
+            return redirect('home')
+    return render(request, 'User/delete_account.html',
+                  {'has_password': has_password, 'error': error}, status=400 if error else 200)

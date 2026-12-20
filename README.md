@@ -130,7 +130,7 @@ Open http://127.0.0.1:8000.
 python manage.py test
 ```
 
-66 tests cover Google sign-in, quiz and mock-exam creation, marks and the timer, multiple choice, photo and PDF uploads, page
+72 tests cover Google sign-in, account deletion, quiz and mock-exam creation, marks and the timer, multiple choice, photo and PDF uploads, page
 ranges and private documents, partial-credit grading, provider fallback and retries, the mistake loop, login
 lockout, error pages, security headers and the demo video's range requests. All AI calls are mocked, so the
 tests run without an API key.
@@ -145,6 +145,7 @@ tests run without an API key.
 - Every quiz, attempt, book and past exam is checked against its owner; anything built from your files is private.
 - Uploads are size-limited and checked by content (a real PDF, a real image).
 - An hourly AI limit per account protects the free API quota.
+- A privacy page (`/privacy/`) says what is stored, and "Delete account" (password or username to confirm) removes the account and all its data.
 - Custom 400, 403, 404, 500 and expired-form pages (preview them at `/preview-error/404/` with `DEBUG=True`).
 
 ## Deploying
@@ -170,4 +171,3 @@ docs/          README images
 - Spaced-repetition reminders for weak topics
 - A topic breakdown across years of past exams
 - Measuring grader accuracy against answers graded by hand
-- Account deletion and a privacy page

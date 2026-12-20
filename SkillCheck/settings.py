@@ -223,6 +223,9 @@ if not DEBUG:
 LOGIN_MAX_FAILURES = 5
 LOGIN_LOCKOUT_SECONDS = 15 * 60
 
+# Shown on /privacy/ as the address for data questions.
+PRIVACY_CONTACT_EMAIL = config('PRIVACY_CONTACT_EMAIL', default='')
+
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,

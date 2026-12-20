@@ -2,6 +2,7 @@ import re
 import time
 from pathlib import Path
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -132,6 +133,10 @@ def about(request):
 
 def case_study(request):
     return render(request, 'home/case_study.html')
+
+
+def privacy(request):
+    return render(request, 'home/privacy.html', {'contact_email': settings.PRIVACY_CONTACT_EMAIL})
 
 
 class QuizCreateView(LoginRequiredMixin, View):

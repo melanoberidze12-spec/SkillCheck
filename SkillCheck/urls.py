@@ -27,6 +27,7 @@ urlpatterns = [
     path('my-quizzes/', views.my_quizzes, name='my_quizzes'),
     path('about/', views.about, name='about'),
     path('case-study/', views.case_study, name='case_study'),
+    path('privacy/', views.privacy, name='privacy'),
     path('demo.mp4', views.demo_video, name='demo_video'),
     path('welcome/', views.welcome, name='welcome'),
     path('user/', include('User.urls')),

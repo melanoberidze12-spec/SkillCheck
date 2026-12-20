@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Privacy &amp; your data · SkillCheck{% endblock %}
+{% block content %}
+<section class="study-card legal" data-aos="fade-up">
+  <h2>Privacy &amp; your data</h2>
+  <p class="lead">What SkillCheck keeps, why, and how to delete it. Last updated 20 December 2026.</p>
+
+  <h3>The short version</h3>
+  <ul>
+    <li>SkillCheck keeps only what it needs to run your quizzes.</li>
+    <li>No ads, no analytics trackers, and your data is never sold.</li>
+    <li>You can delete your account and everything in it at any time, in one click.</li>
+  </ul>
+
+  <h3>What is stored</h3>
+  <ul>
+    <li><strong>Your account:</strong> username, name and email. Passwords are stored only as a secure hash, never in plain text.
+      If you sign in with Google, SkillCheck receives your name and email from Google. It does not keep any Google access tokens.</li>
+    <li><strong>Your study data:</strong> the quizzes you create, your answers, scores and the feedback on them.</li>
+    <li><strong>Your uploads:</strong> from a book, notes or past exam you upload, only the extracted text is kept, page by page,
+      so questions can point back to the right page. The original PDF or photos are not stored.</li>
+  </ul>
+
+  <h3>AI services</h3>
+  <p>To write and grade questions, SkillCheck sends the needed text (your topic, the selected pages, your answers, and photos of
+    past exams while they are being read) to an AI service: Google Gemini, or Groq as a backup. These services process it under
+    their own terms, and on free plans they may use what they receive to improve their products.
+    So please don&rsquo;t upload anything personal or confidential.</p>
+
+  <h3>Cookies</h3>
+  <p>Only the cookies needed to keep you logged in and to protect forms against forgery. Your light or dark theme choice is saved
+    in your own browser. Video links open YouTube, which has its own privacy policy.</p>
+
+  <h3>Where it lives and how long</h3>
+  <p>The site and its database are hosted on PythonAnywhere. Your data is kept until you delete your account.</p>
+
+  <h3>Your choices</h3>
+  <ul>
+    <li>You can see and delete your quizzes and uploads from your dashboard and library.</li>
+    <li>{% if user.is_authenticated %}<a class="quiz-link" href="{% url 'delete_account' %}">Delete my account</a>{% else %}Delete my account (in the account menu once you log in){% endif %}
+      removes your account, quizzes, results and uploads permanently.</li>
+    {% if contact_email %}<li>Questions about your data: <a class="quiz-link" href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</li>{% endif %}
+  </ul>
+</section>
+{% endblock %}

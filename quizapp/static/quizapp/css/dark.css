@@ -287,6 +287,13 @@ html[data-theme="dark"] .allauth-page h1 { color: #d5d3dd; }
 html[data-theme="dark"] .allauth-page p { color: #b9b7c6; }
 html[data-theme="dark"] .allauth-page input:not([type=checkbox]):not([type=hidden]) { border: 1px solid #383456; }
 html[data-theme="dark"] .allauth-page form button, html[data-theme="dark"] .allauth-page button[type=submit] { color: #ffffff; }
+html[data-theme="dark"] .legal h3 { color: #d5d3dd; }
+html[data-theme="dark"] .legal p, html[data-theme="dark"] .legal li { color: #b7b5c5; }
+html[data-theme="dark"] .legal strong { color: #d5d3dd; }
+html[data-theme="dark"] .form-error { color: #e67474; }
+html[data-theme="dark"] .btn-danger { color: #ffffff; }
+html[data-theme="dark"] .btn-danger:hover { box-shadow: 0 0 12px rgba(229, 72, 77, 0.35); }
+html[data-theme="dark"] .btn-danger:focus-visible { outline: 3px solid rgba(229, 72, 77, 0.4); }
 
 /* --- Hand-tuned dark details --- */
 html[data-theme="dark"] { color-scheme: dark; }

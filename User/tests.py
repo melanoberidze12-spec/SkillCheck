@@ -108,3 +108,52 @@ class GoogleSignInTests(TestCase):
         self.assertNotIn("_auth_user_id", request.session)
         # The student is sent to the "finish signing up" page (log in with the password, or use another email).
         self.assertEqual((resp.status_code, resp["Location"]), (302, reverse("socialaccount_signup")))
+
+
+class DeleteAccountTests(TestCase):
+    def setUp(self):
+        from quizapp.models import Quiz
+        self.user = User.objects.create_user('sam', 'sam@example.com', 'pw-12345-long')
+        Quiz.objects.create(creator=self.user, topic='Biology', num_questions=1, question_type='mcq')
+
+    def test_needs_login(self):
+        resp = self.client.get(reverse('delete_account'))
+        self.assertEqual(resp.status_code, 302)
+        self.assertTrue(User.objects.filter(username='sam').exists())
+
+    def test_get_does_not_delete(self):
+        self.client.login(username='sam', password='pw-12345-long')
+        resp = self.client.get(reverse('delete_account'))
+        self.assertContains(resp, 'Delete everything')
+        self.assertTrue(User.objects.filter(username='sam').exists())
+
+    def test_wrong_password_keeps_account(self):
+        self.client.login(username='sam', password='pw-12345-long')
+        resp = self.client.post(reverse('delete_account'), {'password': 'nope'})
+        self.assertEqual(resp.status_code, 400)
+        self.assertTrue(User.objects.filter(username='sam').exists())
+
+    def test_right_password_deletes_everything(self):
+        from quizapp.models import Quiz
+        self.client.login(username='sam', password='pw-12345-long')
+        resp = self.client.post(reverse('delete_account'), {'password': 'pw-12345-long'})
+        self.assertRedirects(resp, reverse('home'), fetch_redirect_response=False)
+        self.assertFalse(User.objects.filter(username='sam').exists())
+        self.assertEqual(Quiz.objects.count(), 0)
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_google_only_account_confirms_with_username(self):
+        self.user.set_unusable_password(); self.user.save()
+        self.client.force_login(self.user)
+        self.client.post(reverse('delete_account'), {'confirm': 'wrong'})
+        self.assertTrue(User.objects.filter(username='sam').exists())
+        self.client.post(reverse('delete_account'), {'confirm': 'sam'})
+        self.assertFalse(User.objects.filter(username='sam').exists())
+
+
+class PrivacyPageTests(TestCase):
+    def test_privacy_page_public_and_linked(self):
+        resp = self.client.get(reverse('privacy'))
+        self.assertContains(resp, 'Privacy &amp; your data')
+        self.assertContains(resp, 'never sold')
+        self.assertContains(self.client.get(reverse('login')), reverse('privacy'))

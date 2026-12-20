@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Delete account · SkillCheck{% endblock %}
+{% block content %}
+<section class="study-card danger-card" data-aos="fade-up">
+  <h2>Delete your account</h2>
+  <p class="lead">This permanently deletes your account, all your quizzes, results, uploaded books and past exams. It can&rsquo;t be undone.</p>
+  <form method="post" class="study-form delete-form">
+    {% csrf_token %}
+    {% if has_password %}
+    <div class="full">
+      <label for="id_password">Enter your password to confirm</label>
+      <input type="password" id="id_password" name="password" autocomplete="current-password" required>
+    </div>
+    {% else %}
+    <div class="full">
+      <label for="id_confirm">Type your username <strong>{{ user.username }}</strong> to confirm</label>
+      <input type="text" id="id_confirm" name="confirm" autocomplete="off" required>
+    </div>
+    {% endif %}
+    {% if error %}<p class="form-error">{{ error }}</p>{% endif %}
+    <div class="submit edit-actions">
+      <button type="submit" class="btn-danger">Delete everything</button>
+      <a class="btn-soft" href="{% url 'home' %}">Keep my account</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

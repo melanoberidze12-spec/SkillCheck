@@ -1845,3 +1845,17 @@ label.dropzone input[type=file] { position: absolute; inset: 0; opacity: 0; curs
 .allauth-page p { color: #555; line-height: 1.6; }
 .allauth-page input:not([type=checkbox]):not([type=hidden]) { width: 100%; padding: .75rem 1rem; border: 1px solid #ccc; border-radius: 10px; box-sizing: border-box; font: inherit; margin: .3rem 0 1rem; }
 .allauth-page form button, .allauth-page button[type=submit] { background: #6c63ff; color: #fff; border: 0; border-radius: 10px; padding: .7rem 1.2rem; font: 600 1rem 'Outfit', sans-serif; cursor: pointer; }
+
+/* ---------- Privacy page and delete account ---------- */
+.study-card.legal { max-width: 760px; }
+.legal h3 { font-size: 1.25rem; font-weight: 700; color: #1e1e2f; margin: 1.8rem 0 .5rem; }
+.legal p, .legal li { color: #4a4a66; font-size: 1.05rem; line-height: 1.65; }
+.legal ul { margin: 0; padding-left: 1.2rem; }
+.legal li { margin-bottom: .45rem; }
+.legal strong { color: #1e1e2f; }
+.danger-card { max-width: 620px; border-top: 4px solid #e5484d; }
+.delete-form .full { margin-bottom: 1rem; }
+.form-error { color: #c62828; font-weight: 600; text-align: center; margin: 0 0 1rem; }
+.btn-danger { display: inline-block; padding: .6rem 1.4rem; border-radius: 8px; border: 2px solid #e5484d; background: #e5484d; color: #fff; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 1.1rem; cursor: pointer; transition: all .3s ease; }
+.btn-danger:hover { background: #c9383d; border-color: #c9383d; box-shadow: 0 0 12px rgba(229,72,77,.35); }
+.btn-danger:focus-visible { outline: 3px solid rgba(229,72,77,.4); outline-offset: 2px; }

@@ -75,6 +75,8 @@
               <a href="{% url 'welcome' %}">Watch the demo</a>
               <a href="{% url 'about' %}">About SkillCheck</a>
               <a href="{% url 'case_study' %}">Case study</a>
+              <a href="{% url 'privacy' %}">Privacy &amp; your data</a>
+              <a href="{% url 'delete_account' %}">Delete account</a>
               <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Log out</button></form>
             </div>
           </details>
@@ -113,7 +115,7 @@
     <div class="footer-info">
       <p>Pick a topic, get quizzed by AI,</p>
       <p>and learn from every mistake.</p>
-      <p><a class="quiz-link" href="{% url 'welcome' %}">Watch the 2-min demo</a> · <a class="quiz-link" href="{% url 'case_study' %}">Case study</a></p>
+      <p><a class="quiz-link" href="{% url 'welcome' %}">Watch the 2-min demo</a> · <a class="quiz-link" href="{% url 'case_study' %}">Case study</a> · <a class="quiz-link" href="{% url 'privacy' %}">Privacy</a></p>
     </div>
 
     <div class="footer-socials">
