@@ -1837,7 +1837,7 @@ label.dropzone input[type=file] { position: absolute; inset: 0; opacity: 0; curs
 .google-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: .7rem; padding: .8rem 1rem; border-radius: 10px; border: 1px solid #dadce0; background: #fff; color: #1f1f1f; font: 600 1rem 'Outfit', sans-serif; cursor: pointer; transition: background .2s ease, box-shadow .2s ease; box-sizing: border-box; }
 .google-btn:hover { background: #f8f9fb; box-shadow: 0 2px 8px rgba(30, 30, 47, .08); }
 .google-btn svg { flex: none; }
-.or-divider { display: flex; align-items: center; gap: .8rem; margin: 0 0 1rem; color: #888; font-size: .9rem; }
+.or-divider { display: flex; align-items: center; gap: .8rem; margin: 1.2rem 0 1rem; color: #888; font-size: .9rem; }
 .or-divider::before, .or-divider::after { content: ''; flex: 1; height: 1px; background: #e3e0ff; }
 .allauth-page + .site-footer-sep { margin-top: auto; }
 .allauth-page { flex: 0 0 auto !important; max-width: 600px !important; margin: 3rem auto !important; background: #fff; border-radius: 22px; padding: 2.2rem 2rem !important; box-shadow: 0 10px 40px rgba(108, 99, 255, .10); box-sizing: border-box; }
@@ -1859,3 +1859,10 @@ label.dropzone input[type=file] { position: absolute; inset: 0; opacity: 0; curs
 .btn-danger { display: inline-block; padding: .6rem 1.4rem; border-radius: 8px; border: 2px solid #e5484d; background: #e5484d; color: #fff; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 1.1rem; cursor: pointer; transition: all .3s ease; }
 .btn-danger:hover { background: #c9383d; border-color: #c9383d; box-shadow: 0 0 12px rgba(229,72,77,.35); }
 .btn-danger:focus-visible { outline: 3px solid rgba(229,72,77,.4); outline-offset: 2px; }
+
+/* ---------- Privacy agreement on sign-up ---------- */
+.agree-row { margin-top: .4rem; }
+.agree-label { display: flex; align-items: flex-start; gap: .6rem; font-weight: 500; font-size: .98rem; line-height: 1.4; cursor: pointer; }
+.agree-label input[type=checkbox] { width: 18px; height: 18px; margin: .1rem 0 0; flex: none; accent-color: #6c63ff; cursor: pointer; }
+.agree-label a, .consent-note a { color: #6c63ff; font-weight: 600; }
+.consent-note { text-align: center; font-size: .85rem; color: #777; margin: .6rem 0 0; }

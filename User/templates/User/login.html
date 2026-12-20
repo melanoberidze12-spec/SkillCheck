@@ -6,7 +6,6 @@
 <div class="login-container">
     <h1 class="logo" style="text-align:center;margin:0 0 .5rem"><a href="/" style="color:#6c63ff;text-decoration:none">SkillCheck</a></h1>
     <h2 class="login-title">Login</h2>
-    {% include 'User/_google_button.html' with label="Log in with Google" %}
     <form method="post" id="loginForm" class="login-form" novalidate>
         {% csrf_token %}
 
@@ -32,6 +31,7 @@
 
         <button type="submit" class="btn btn-login">Login</button>
     </form>
+    {% include 'User/_google_button.html' with label="Log in with Google" %}
     <p class="login-link">Don’t have an account? <a href="{% url 'register' %}">Register here</a></p>
 </div>
 {% endblock %}

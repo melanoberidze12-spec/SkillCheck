@@ -15,9 +15,17 @@ class AuthTests(TestCase):
     def test_register_logs_in_and_goes_home(self):
         resp = self.client.post(reverse("register"), {
             "username": "newbie", "first_name": "Nia", "last_name": "B", "email": "n@example.com",
-            "password1": "Str0ng-pass-123", "password2": "Str0ng-pass-123"}, follow=True)
+            "password1": "Str0ng-pass-123", "password2": "Str0ng-pass-123", "agree": "on"}, follow=True)
         self.assertRedirects(resp, reverse("home"))
         self.assertContains(resp, "Welcome, Nia")
+
+    def test_register_requires_privacy_agreement(self):
+        resp = self.client.post(reverse("register"), {
+            "username": "newbie", "first_name": "Nia", "last_name": "B", "email": "n@example.com",
+            "password1": "Str0ng-pass-123", "password2": "Str0ng-pass-123"})
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "Please accept the privacy policy")
+        self.assertFalse(User.objects.filter(username="newbie").exists())
 
     def test_login_ignores_external_next(self):
         User.objects.create_user("melo", password="pass12345!")

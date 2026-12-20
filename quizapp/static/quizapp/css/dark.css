@@ -294,6 +294,8 @@ html[data-theme="dark"] .form-error { color: #e67474; }
 html[data-theme="dark"] .btn-danger { color: #ffffff; }
 html[data-theme="dark"] .btn-danger:hover { box-shadow: 0 0 12px rgba(229, 72, 77, 0.35); }
 html[data-theme="dark"] .btn-danger:focus-visible { outline: 3px solid rgba(229, 72, 77, 0.4); }
+html[data-theme="dark"] .agree-label a, html[data-theme="dark"] .consent-note a { color: #928cff; }
+html[data-theme="dark"] .consent-note { color: #a4a2b6; }
 
 /* --- Hand-tuned dark details --- */
 html[data-theme="dark"] { color-scheme: dark; }

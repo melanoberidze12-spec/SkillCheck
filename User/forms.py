@@ -17,11 +17,15 @@ class CustomUserCreationForm(UserCreationForm):
         'placeholder': 'Last Name'
     }))
 
+    agree = forms.BooleanField(required=True, error_messages={
+        'required': 'Please accept the privacy policy to create an account.'})
+
     class Meta:
         model = User
         fields = ['username', 'first_name', 'last_name', 'email', 'password1', 'password2']
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        for field in self.fields.values():
-            field.widget.attrs['class'] = 'form-control'
+        for name, field in self.fields.items():
+            if name != 'agree':
+                field.widget.attrs['class'] = 'form-control'

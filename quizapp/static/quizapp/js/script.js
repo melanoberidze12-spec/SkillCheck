@@ -207,6 +207,7 @@ document.addEventListener('DOMContentLoaded', () => {
     email: document.getElementById('emailError'),
     password1: document.getElementById('password1Error'),
     password2: document.getElementById('password2Error'),
+    agree: document.getElementById('agreeError'),
   };
   document.getElementById('togglePassword1')?.addEventListener('change', function () {
     password1.type = this.checked ? 'text' : 'password';
@@ -224,6 +225,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) fail('email', 'Enter a valid email address.');
     if (password1.value.length < 8) fail('password1', 'Password must be at least 8 characters.');
     if (password1.value !== password2.value) fail('password2', 'Passwords do not match.');
+    if (form.agree && !form.agree.checked) fail('agree', 'Please accept the privacy policy to create an account.');
     if (!valid) e.preventDefault();
   });
 });

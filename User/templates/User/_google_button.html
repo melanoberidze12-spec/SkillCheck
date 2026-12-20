@@ -1,5 +1,6 @@
 {% load socialaccount %}
 {% if google_login %}
+<div class="or-divider"><span>or</span></div>
 <form method="post" action="{% provider_login_url 'google' process='login' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}" class="google-form">
   {% csrf_token %}
   <button type="submit" class="google-btn">
@@ -7,5 +8,5 @@
     <span>{{ label|default:"Continue with Google" }}</span>
   </button>
 </form>
-<div class="or-divider"><span>or</span></div>
+<p class="consent-note">By continuing with Google you agree to the <a href="{% url 'privacy' %}" target="_blank" rel="noopener">privacy policy</a>.</p>
 {% endif %}
