@@ -176,6 +176,8 @@ html[data-theme="dark"] .site-footer-sep { background: #2c2a45; }
 html[data-theme="dark"] .lp-ring > div, html[data-theme="dark"] .score-ring > div { background: #1d1c30; }
 html[data-theme="dark"] .error-code { background: linear-gradient(120deg, #8f88ff, #ff8ac0 55%, #5ee6d6); -webkit-background-clip: text; background-clip: text; }
 html[data-theme="dark"] img, html[data-theme="dark"] video { color-scheme: normal; }
+html[data-theme="dark"] .google-btn { background: #131314; border-color: #8e918f; color: #e3e3e3; }
+html[data-theme="dark"] .google-btn:hover { background: #1f1f20; }
 .theme-toggle { width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(108, 99, 255, .25); background: transparent; color: #4a4a63; cursor: pointer; display: grid; place-items: center; font-size: 1rem; transition: background .2s ease, color .2s ease; flex: none; }
 .theme-toggle:hover { background: rgba(108, 99, 255, .1); color: #5148e8; }
 html[data-theme="dark"] .theme-toggle { color: #f9cf6b; border-color: rgba(157, 151, 255, .3); }

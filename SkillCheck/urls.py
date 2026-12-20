@@ -17,6 +17,7 @@ Including another URLconf
 from django.conf import settings
 from django.contrib import admin
 from django.urls import path, include
+from django.views.generic import RedirectView
 from quizapp import views
 
 urlpatterns = [
@@ -29,6 +30,10 @@ urlpatterns = [
     path('demo.mp4', views.demo_video, name='demo_video'),
     path('welcome/', views.welcome, name='welcome'),
     path('user/', include('User.urls')),
+    # Google sign-in; allauth's own password pages point back to SkillCheck's.
+    path('accounts/login/', RedirectView.as_view(pattern_name='login', query_string=True)),
+    path('accounts/signup/', RedirectView.as_view(pattern_name='register', query_string=True)),
+    path('accounts/', include('allauth.urls')),
 
 ]
 

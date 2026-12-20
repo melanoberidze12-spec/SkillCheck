@@ -68,6 +68,10 @@ INSTALLED_APPS = [
     'User',
     #third party
     'rest_framework',
+    'allauth',
+    'allauth.account',
+    'allauth.socialaccount',
+    'allauth.socialaccount.providers.google',
 ]
 
 MIDDLEWARE = [
@@ -77,6 +81,7 @@ MIDDLEWARE = [
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
+    'allauth.account.middleware.AccountMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'quizapp.middleware.FriendlyNotFoundMiddleware',
 ]
@@ -103,6 +108,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'quizapp.context_processors.features',
             ],
         },
     },
@@ -165,6 +171,33 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 LOGIN_URL = '/user/login/'
+LOGIN_REDIRECT_URL = '/'
+
+# Sign in with Google (django-allauth). Create an OAuth client at https://console.cloud.google.com/apis/credentials
+GOOGLE_CLIENT_ID = config('GOOGLE_CLIENT_ID', default='')
+GOOGLE_CLIENT_SECRET = config('GOOGLE_CLIENT_SECRET', default='')
+AUTHENTICATION_BACKENDS = [
+    'django.contrib.auth.backends.ModelBackend',
+    'allauth.account.auth_backends.AuthenticationBackend',
+]
+SOCIALACCOUNT_PROVIDERS = {
+    'google': {
+        'APPS': [{'client_id': GOOGLE_CLIENT_ID, 'secret': GOOGLE_CLIENT_SECRET, 'key': ''}] if GOOGLE_CLIENT_ID else [],
+        'SCOPE': ['profile', 'email'],
+        'AUTH_PARAMS': {'access_type': 'online', 'prompt': 'select_account'},
+        'OAUTH_PKCE_ENABLED': True,
+    }
+}
+ACCOUNT_ADAPTER = 'User.adapters.AccountAdapter'
+SOCIALACCOUNT_ADAPTER = 'User.adapters.SocialAccountAdapter'
+SOCIALACCOUNT_AUTO_SIGNUP = True          # first Google login creates the account straight away
+SOCIALACCOUNT_LOGIN_ON_GET = False        # the Google button posts a form (protects against login CSRF)
+SOCIALACCOUNT_STORE_TOKENS = False        # we only need the name and email, never Google tokens
+ACCOUNT_EMAIL_VERIFICATION = 'none'
+ACCOUNT_UNIQUE_EMAIL = True
+# Not linking Google logins to existing password accounts by email: SkillCheck doesn't verify the email of
+# password sign-ups, so automatic linking could hand someone else's account to whoever registered the email first.
+SOCIALACCOUNT_EMAIL_AUTHENTICATION = False
 
 # Security
 # Pages may not be shown inside frames on other sites, the browser must trust our content types,

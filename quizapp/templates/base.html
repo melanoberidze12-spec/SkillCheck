@@ -92,7 +92,7 @@
   {% endif %}
   {% endwith %}
 
-    <main class="container">
+    <main class="container {% block main_class %}{% endblock %}">
       {% if messages %}
       <div class="messages">
         {% for message in messages %}<div class="message {{ message.tags }}" role="status">{{ message }}</div>{% endfor %}

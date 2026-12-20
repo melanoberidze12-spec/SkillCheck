@@ -8,3 +8,5 @@ openai>=1.60,<3
 pypdf==7.4.2
 # Checks and shrinks uploaded photos before they are read
 Pillow==13.0.0
+# Sign in with Google
+django-allauth[socialaccount]==65.23.2

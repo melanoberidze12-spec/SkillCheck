@@ -1831,3 +1831,17 @@ label.dropzone input[type=file] { position: absolute; inset: 0; opacity: 0; curs
 .lp-newbie strong { display: block; font-size: 1.05rem; }
 .lp-newbie small { color: rgba(255, 255, 255, .7); font-size: .92rem; }
 .site-footer-sep { border: none; height: 1px; background-color: #eaeaea; margin: 0; }
+
+/* Sign in with Google */
+.google-form { margin: 0 0 1rem; }
+.google-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: .7rem; padding: .8rem 1rem; border-radius: 10px; border: 1px solid #dadce0; background: #fff; color: #1f1f1f; font: 600 1rem 'Outfit', sans-serif; cursor: pointer; transition: background .2s ease, box-shadow .2s ease; box-sizing: border-box; }
+.google-btn:hover { background: #f8f9fb; box-shadow: 0 2px 8px rgba(30, 30, 47, .08); }
+.google-btn svg { flex: none; }
+.or-divider { display: flex; align-items: center; gap: .8rem; margin: 0 0 1rem; color: #888; font-size: .9rem; }
+.or-divider::before, .or-divider::after { content: ''; flex: 1; height: 1px; background: #e3e0ff; }
+.allauth-page + .site-footer-sep { margin-top: auto; }
+.allauth-page { flex: 0 0 auto !important; max-width: 600px !important; margin: 3rem auto !important; background: #fff; border-radius: 22px; padding: 2.2rem 2rem !important; box-shadow: 0 10px 40px rgba(108, 99, 255, .10); box-sizing: border-box; }
+.allauth-page h1 { font-size: 1.8rem; margin-top: 0; color: #1e1e2f; }
+.allauth-page p { color: #555; line-height: 1.6; }
+.allauth-page input:not([type=checkbox]):not([type=hidden]) { width: 100%; padding: .75rem 1rem; border: 1px solid #ccc; border-radius: 10px; box-sizing: border-box; font: inherit; margin: .3rem 0 1rem; }
+.allauth-page form button, .allauth-page button[type=submit] { background: #6c63ff; color: #fff; border: 0; border-radius: 10px; padding: .7rem 1.2rem; font: 600 1rem 'Outfit', sans-serif; cursor: pointer; }

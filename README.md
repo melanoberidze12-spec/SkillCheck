@@ -46,6 +46,9 @@ SkillCheck does that part, using the material your course actually uses.
 - One click turns your mistakes into a new quiz on exactly what you missed. Repeat until there are zero mistakes.
 - A dashboard shows your average, your best score and the topics that need more practice.
 
+**Sign in with Google**
+- Log in or sign up with a Google account in one click, or use a username and password.
+
 **Light and dark mode**
 - Follows your system setting, with a toggle in the navigation bar that remembers your choice.
 
@@ -85,7 +88,7 @@ Key decisions:
 
 ## Tech stack
 
-Python 3.12+ · Django 6 · Gemini and Groq (OpenAI-compatible client) · pypdf · Pillow · YouTube Data API ·
+Python 3.12+ · Django 6 · django-allauth (Google sign-in) · Gemini and Groq (OpenAI-compatible client) · pypdf · Pillow · YouTube Data API ·
 SQLite · HTML, CSS and vanilla JavaScript
 
 ## Run it locally
@@ -118,6 +121,7 @@ Open http://127.0.0.1:8000.
 | `AI_HOURLY_LIMIT` | AI requests per account per hour (default 40, `0` = no limit). |
 | `CSRF_TRUSTED_ORIGINS` | Live site only, e.g. `https://yourname.pythonanywhere.com`. |
 | `SECURE_SSL_REDIRECT`, `BEHIND_PROXY` | HTTPS settings for the live site. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional. Enables "Continue with Google" (OAuth client from Google Cloud Console). |
 | `SHOW_DEBUG_404` | `True` shows Django's detailed 404 page while developing. |
 
 ## Tests
@@ -126,7 +130,7 @@ Open http://127.0.0.1:8000.
 python manage.py test
 ```
 
-61 tests cover quiz and mock-exam creation, marks and the timer, multiple choice, photo and PDF uploads, page
+66 tests cover Google sign-in, quiz and mock-exam creation, marks and the timer, multiple choice, photo and PDF uploads, page
 ranges and private documents, partial-credit grading, provider fallback and retries, the mistake loop, login
 lockout, error pages, security headers and the demo video's range requests. All AI calls are mocked, so the
 tests run without an API key.
@@ -136,6 +140,8 @@ tests run without an API key.
 - Secrets live in `.env`; debug is off unless turned on.
 - Live-site settings: HTTPS redirect, secure cookies, HSTS, no framing, strict referrer policy.
 - Login lockout after 5 wrong passwords (15 minutes), logout only by form (POST), safe redirects.
+- Google sign-in uses PKCE and starts only from a form POST; a Google login is never linked to an existing
+  password account by email alone, so nobody can take over an account by registering someone else's address.
 - Every quiz, attempt, book and past exam is checked against its owner; anything built from your files is private.
 - Uploads are size-limited and checked by content (a real PDF, a real image).
 - An hourly AI limit per account protects the free API quota.
