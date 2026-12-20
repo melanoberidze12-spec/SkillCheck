@@ -78,7 +78,10 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'quizapp.middleware.FriendlyNotFoundMiddleware',
 ]
+# While developing, missing pages show SkillCheck's 404 page. True = Django's detailed debug page instead.
+SHOW_DEBUG_404 = config('SHOW_DEBUG_404', default=False, cast=bool)
 
 # Debug toolbar only while developing locally
 if DEBUG and config('DEBUG_TOOLBAR', default=False, cast=bool):

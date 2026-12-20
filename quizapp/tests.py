@@ -611,3 +611,16 @@ class WelcomePageTests(TestCase):
         quiz = Quiz.objects.create(creator=user, topic="OS", num_questions=1)
         Attempt.objects.create(quiz=quiz, user=user, score=1, max_score=1)
         self.assertNotContains(self.client.get(reverse("home")), "New here?")
+
+
+class FriendlyNotFoundTests(TestCase):
+    @override_settings(DEBUG=True, SHOW_DEBUG_404=False)
+    def test_own_404_page_while_developing(self):
+        resp = self.client.get("/f")
+        self.assertContains(resp, "This page skipped class.", status_code=404)
+
+    @override_settings(DEBUG=True, SHOW_DEBUG_404=True)
+    def test_debug_404_when_asked(self):
+        resp = self.client.get("/f")
+        self.assertEqual(resp.status_code, 404)
+        self.assertNotContains(resp, "This page skipped class.", status_code=404)
